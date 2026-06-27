@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kabir's Restaurant - Delicious Food, Fast Delivery</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="loader"><i class="fa-solid fa-utensils"></i></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="#home"><span class="text-gold">Kabir's</span> Restaurant</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#gallery">Gallery</a></li>
+        <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reserve.html"><i class="fa-solid fa-calendar-check me-1"></i>Reserve Table</a></li>
+        <li class="nav-item"><a class="nav-link btn btn-sm btn-outline-warning px-3 ms-1" href="/admin-login.html" target="_blank">🔐 Admin</a></li>
+        <li class="nav-item">
+          <button class="btn btn-cart position-relative ms-lg-3" onclick="openCart()">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="badge rounded-pill bg-danger position-absolute cart-count" id="cartCount">0</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<header id="home" class="hero d-flex align-items-center">
+  <div class="hero-overlay"></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="container text-center hero-content position-relative">
+    <div class="hero-badge mb-4"><span class="hero-badge-dot"></span>Now Open &mdash; Delivery &amp; Dine-In</div>
+    <div class="hero-eyebrow mb-2">🍽️ Welcome to</div>
+    <h1 class="hero-title">Kabir's <span class="text-gold">Restaurant</span></h1>
+    <div class="hero-tagline-wrap mb-4">
+      <span class="hero-static">Order </span><span class="hero-typewriter" id="typewriter"></span>
+    </div>
+    <p class="hero-sub mb-5">Fresh ingredients &middot; Expert chefs &middot; Fast delivery to your door</p>
+    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center align-items-center">
+      <a href="#menu" class="btn btn-hero-primary btn-lg"><i class="fa-solid fa-bag-shopping me-2"></i>Order Now</a>
+      <a href="#menu" class="btn btn-hero-ghost btn-lg"><i class="fa-solid fa-book-open me-2"></i>View Menu</a>
+    </div>
+    <div class="hero-stats mt-5">
+      <div class="hstat"><div class="hstat-val">50+</div><div class="hstat-lbl">Menu Items</div></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><div class="hstat-val">4.9&#9733;</div><div class="hstat-lbl">Rating</div></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><div class="hstat-val">30min</div><div class="hstat-lbl">Avg Delivery</div></div>
+      <div class="hstat-div"></div>
+      <div class="hstat"><div class="hstat-val">3</div><div class="hstat-lbl">Order Types</div></div>
+    </div>
+  </div>
+  <div class="scroll-down"><i class="fa-solid fa-chevron-down"></i></div>
+</header>
+
+<!-- About Section -->
+<section id="about" class="section-padding bg-dark-2">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos>
+        <img src="images/about.jpg" class="img-fluid rounded-4 shadow-lg about-img" alt="About Kabir's Restaurant" onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80'">
+      </div>
+      <div class="col-lg-6" data-aos>
+        <span class="section-tag">About Us</span>
+        <h2 class="section-title mb-4">Why Choose <span class="text-gold">Kabir's?</span></h2>
+        <p class="text-light-50 fs-5">Kabir's Restaurant serves fresh, delicious, and high-quality meals prepared by expert chefs. We specialize in Pakistani, BBQ, Fast Food, and Chinese cuisine with quick home delivery.</p>
+        <div class="row mt-4 g-4">
+          <div class="col-6 col-md-3">
+            <div class="feature-box text-center">
+              <i class="fa-solid fa-fire-burner fa-2x text-gold mb-2"></i>
+              <p class="mb-0 fw-600">Expert Chefs</p>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="feature-box text-center">
+              <i class="fa-solid fa-leaf fa-2x text-gold mb-2"></i>
+              <p class="mb-0 fw-600">Fresh Ingredients</p>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="feature-box text-center">
+              <i class="fa-solid fa-motorcycle fa-2x text-gold mb-2"></i>
+              <p class="mb-0 fw-600">Fast Delivery</p>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="feature-box text-center">
+              <i class="fa-solid fa-star fa-2x text-gold mb-2"></i>
+              <p class="mb-0 fw-600">Top Quality</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Menu Section -->
+<section id="menu" class="section-padding">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Our Menu</span>
+      <h2 class="section-title">Featured <span class="text-gold">Food Menu</span></h2>
+    </div>
+
+    <!-- Search + Price Filter Row -->
+    <div class="menu-toolbar mb-4">
+      <div class="menu-search-wrap">
+        <i class="fa-solid fa-magnifying-glass search-ico"></i>
+        <input type="text" id="searchInput" class="menu-search-input" placeholder="Search biryani, tikka, pizza...">
+        <button class="menu-search-clear" id="searchClear" onclick="clearSearch()" style="display:none">&#x2715;</button>
+      </div>
+      <div class="price-filter-wrap">
+        <label class="price-filter-lbl">&#128176; Price:</label>
+        <select id="priceFilter" class="price-filter-sel" onchange="renderMenu()">
+          <option value="all">Any price</option>
+          <option value="0-200">Under Rs.200</option>
+          <option value="200-500">Rs.200 &ndash; 500</option>
+          <option value="500-1000">Rs.500 &ndash; 1000</option>
+          <option value="1000-99999">Rs.1000+</option>
+        </select>
+      </div>
+      <div class="menu-result-count" id="menuResultCount"></div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5" id="filterBtns">
+      <button class="filter-btn active" data-filter="all">🍽️ All</button>
+      <button class="filter-btn" data-filter="BBQ">🍖 BBQ</button>
+      <button class="filter-btn" data-filter="Fast Food">🍔 Fast Food</button>
+      <button class="filter-btn" data-filter="Pizza">🍕 Pizza</button>
+      <button class="filter-btn" data-filter="Chinese">🍜 Chinese</button>
+      <button class="filter-btn" data-filter="Desi">🍛 Desi</button>
+      <button class="filter-btn" data-filter="Desserts">🍮 Desserts</button>
+      <button class="filter-btn" data-filter="Drinks">🥤 Drinks</button>
+    </div>
+
+    <!-- Menu Cards -->
+    <div class="row g-4" id="menuContainer"></div>
+    <div class="text-center py-5 d-none" id="noResults">
+      <div style="font-size:3.5rem;margin-bottom:12px">🔍</div>
+      <p class="fs-5">No items match your search.</p>
+      <button class="btn btn-outline-warning mt-2" onclick="clearSearch()">Clear Filters</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOD DETAIL MODAL (Feature 2) ════ -->
+<div class="modal fade" id="foodModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content food-modal-content">
+      <button type="button" class="food-modal-close" data-bs-dismiss="modal">&times;</button>
+      <div class="food-modal-inner">
+        <div class="food-modal-img-wrap">
+          <img id="fmImg" src="" alt="" class="food-modal-img">
+          <span id="fmCat" class="food-modal-cat"></span>
+        </div>
+        <div class="food-modal-body">
+          <h2 id="fmName" class="food-modal-name"></h2>
+          <div class="food-modal-price-row">
+            <span id="fmPrice" class="food-modal-price"></span>
+            <span id="fmAvail" class="food-modal-avail"></span>
+          </div>
+          <p id="fmDesc" class="food-modal-desc"></p>
+          <div id="fmIngredients" class="food-modal-ingredients"></div>
+          <div class="food-modal-qty-row">
+            <div class="fm-qty-ctrl">
+              <button onclick="fmChangeQty(-1)">&#8722;</button>
+              <span id="fmQty">1</span>
+              <button onclick="fmChangeQty(1)">&#43;</button>
+            </div>
+            <button class="btn btn-gold w-100" id="fmAddBtn" onclick="fmAddToCart()">
+              <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart &mdash; Rs. <span id="fmTotal">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Section -->
+<section id="gallery" class="section-padding bg-dark-2">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Gallery</span>
+      <h2 class="section-title">Food <span class="text-gold">Gallery</span></h2>
+    </div>
+    <div class="masonry-grid" id="galleryGrid">
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=600&q=80" alt="Gallery 1"></div>
+      <div class="masonry-item tall"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80" alt="Gallery 2"></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" alt="Gallery 3"></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80" alt="Gallery 4"></div>
+      <div class="masonry-item tall"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="Gallery 5"></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600&q=80" alt="Gallery 6"></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1574484284002-952d92456975?w=600&q=80" alt="Gallery 7"></div>
+      <div class="masonry-item tall"><img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600&q=80" alt="Gallery 8"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section id="reviews" class="section-padding">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Testimonials</span>
+      <h2 class="section-title">Customer <span class="text-gold">Reviews</span></h2>
+    </div>
+    <div id="reviewCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <div class="review-card mx-auto text-center">
+            <div class="stars mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+            <p class="fs-5 fst-italic">"Best BBQ in Peshawar! The Malai Boti is absolutely amazing and the delivery was super fast."</p>
+            <h5 class="text-gold mb-0">Ahmed Khan</h5>
+            <small class="text-light-50">Cantt, Peshawar</small>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="review-card mx-auto text-center">
+            <div class="stars mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+            <p class="fs-5 fst-italic">"Their Zinger Burger and Fries combo is my go-to order every weekend. Highly recommended!"</p>
+            <h5 class="text-gold mb-0">Sara Ali</h5>
+            <small class="text-light-50">University Town, Peshawar</small>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="review-card mx-auto text-center">
+            <div class="stars mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+            <p class="fs-5 fst-italic">"Excellent quality and taste. The Chicken Chow Mein tastes just like restaurant style. Will order again!"</p>
+            <h5 class="text-gold mb-0">Bilal Ahmed</h5>
+            <small class="text-light-50">Hayatabad, Peshawar</small>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#reviewCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#reviewCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="section-padding bg-dark-2">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-tag">Get In Touch</span>
+      <h2 class="section-title">Contact & <span class="text-gold">Delivery</span></h2>
+    </div>
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <form id="contactForm" class="contact-form">
+          <div class="mb-3">
+            <input type="text" class="form-control" placeholder="Your Name" required>
+          </div>
+          <div class="mb-3">
+            <input type="email" class="form-control" placeholder="Your Email" required>
+          </div>
+          <div class="mb-3">
+            <input type="text" class="form-control" placeholder="Subject">
+          </div>
+          <div class="mb-3">
+            <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-3">Send Message</button>
+        </form>
+      </div>
+      <div class="col-lg-6">
+        <div class="info-card mb-3">
+          <i class="fa-solid fa-location-dot text-gold fa-lg"></i>
+          <div><h6 class="mb-1">Address</h6><p class="mb-0 text-light-50">Cantt, Peshawar, Pakistan</p></div>
+        </div>
+        <div class="info-card mb-3">
+          <i class="fa-solid fa-phone text-gold fa-lg"></i>
+          <div><h6 class="mb-1">Phone</h6><p class="mb-0 text-light-50">+92 332-9152885</p></div>
+        </div>
+        <div class="info-card mb-3">
+          <i class="fa-solid fa-envelope text-gold fa-lg"></i>
+          <div><h6 class="mb-1">Email</h6><p class="mb-0 text-light-50">orders@kabirsrestaurant.com</p></div>
+        </div>
+        <div class="info-card mb-3">
+          <i class="fa-solid fa-clock text-gold fa-lg"></i>
+          <div><h6 class="mb-1">Delivery Timing</h6><p class="mb-0 text-light-50">11:00 AM – 12:00 AM (Daily)</p></div>
+        </div>
+        <a href="https://wa.me/923329152885" target="_blank" class="btn btn-success w-100 py-3 mb-3">
+          <i class="fa-brands fa-whatsapp fa-lg me-2"></i>Order via WhatsApp
+        </a>
+        <div class="map-wrap rounded-4 overflow-hidden">
+          <iframe src="https://www.google.com/maps?q=Cantt,Peshawar,Pakistan&output=embed" width="100%" height="250" style="border:0;" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer pt-5 pb-3">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h4 class="mb-3"><span class="text-gold">Kabir's</span> Restaurant</h4>
+        <p class="text-light-50">Delicious Food, Fast Delivery. Serving Pakistani, BBQ, Fast Food, Pizza & Chinese cuisine in Peshawar.</p>
+        <div class="social-icons mt-3">
+          <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="https://wa.me/923329152885"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-4">
+        <h5 class="mb-3">Quick Links</h5>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-4">
+        <h5 class="mb-3">Categories</h5>
+        <ul class="footer-links">
+          <li><a href="#menu">BBQ</a></li>
+          <li><a href="#menu">Fast Food</a></li>
+          <li><a href="#menu">Pizza</a></li>
+          <li><a href="#menu">Chinese</a></li>
+          <li><a href="#menu">Drinks</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-4">
+        <h5 class="mb-3">Contact Info</h5>
+        <ul class="footer-links">
+          <li><i class="fa-solid fa-location-dot text-gold me-2"></i>Cantt, Peshawar, Pakistan</li>
+          <li><i class="fa-solid fa-phone text-gold me-2"></i>+92 332-9152885</li>
+          <li><i class="fa-solid fa-envelope text-gold me-2"></i>orders@kabirsrestaurant.com</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <p class="text-center mb-0 text-light-50">© 2026 Kabir's Restaurant. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a href="https://wa.me/923329152885" target="_blank" class="whatsapp-float">
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<!-- Cart Offcanvas -->
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-sidebar-hd">
+    <div class="cart-sidebar-title"><i class="fa-solid fa-cart-shopping"></i> Your Cart <span class="cart-sidebar-count" id="cartSidebarCount">0</span></div>
+    <button class="cart-sidebar-close" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="cart-sidebar-body">
+    <div id="cartItems"></div>
+    <div id="emptyCart" class="cart-empty">
+      <div style="font-size:3.5rem;margin-bottom:12px">🛒</div>
+      <p>Your cart is empty</p>
+      <button class="btn btn-outline-warning btn-sm mt-2" onclick="closeCart()">Browse Menu</button>
+    </div>
+  </div>
+  <div class="cart-sidebar-foot d-none" id="cartFooter">
+    <div class="cart-subtotal-row">
+      <span>Subtotal</span>
+      <span class="text-gold fw-700">Rs. <span id="cartTotal">0</span></span>
+    </div>
+    <button class="btn btn-gold w-100 py-3 mt-3" onclick="openCheckout()">
+      <i class="fa-solid fa-receipt me-2"></i>Checkout &rarr;
+    </button>
+    <button class="btn btn-outline-secondary w-100 mt-2" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark-2 text-light">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title"><i class="fa-solid fa-receipt text-gold me-2"></i>Checkout</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <form id="checkoutForm">
+
+              <!-- Branch -->
+              <div class="mb-3">
+                <label class="form-label fw-600">🏪 Branch</label>
+                <div class="btn-group w-100">
+                  <input type="radio" class="btn-check" name="branch" id="branchCantt" value="cantt" checked>
+                  <label class="btn btn-outline-warning" for="branchCantt">🏛️ Cantt</label>
+                  <input type="radio" class="btn-check" name="branch" id="branchHayat" value="hayatabad">
+                  <label class="btn btn-outline-warning" for="branchHayat">🌆 Hayatabad</label>
+                </div>
+              </div>
+
+              <!-- Order Type -->
+              <div class="mb-3">
+                <label class="form-label fw-600">Order Type</label>
+                <div class="btn-group w-100" id="orderTypeGroup">
+                  <input type="radio" class="btn-check" name="orderType" id="typeDelivery" value="delivery" checked>
+                  <label class="btn btn-outline-warning" for="typeDelivery"><i class="fa-solid fa-motorcycle me-1"></i>Delivery</label>
+                  <input type="radio" class="btn-check" name="orderType" id="typeTakeaway" value="takeaway">
+                  <label class="btn btn-outline-warning" for="typeTakeaway"><i class="fa-solid fa-bag-shopping me-1"></i>Takeaway</label>
+                  <input type="radio" class="btn-check" name="orderType" id="typeDineIn" value="dine-in">
+                  <label class="btn btn-outline-warning" for="typeDineIn"><i class="fa-solid fa-utensils me-1"></i>Dine-In</label>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-6"><label class="form-label fw-600">Full Name</label><input type="text" class="form-control" id="custName" required placeholder="Your name"></div>
+                <div class="col-6"><label class="form-label fw-600">Phone</label><input type="tel" class="form-control" id="custPhone" required placeholder="03xx-xxxxxxx" onblur="checkLoyalty()"></div>
+              </div>
+              <div class="mb-3 mt-3"><label class="form-label fw-600">Email <small class="text-muted fw-400">(optional)</small></label><input type="email" class="form-control" id="custEmail" placeholder="you@example.com"></div>
+              <div class="mb-3" id="addressField"><label class="form-label fw-600">Delivery Address</label><textarea class="form-control" id="custAddress" rows="2" required placeholder="Street, Area, City"></textarea></div>
+              <div class="mb-3 d-none" id="pickupTimeField"><label class="form-label fw-600">Pickup Time</label><input type="time" class="form-control" id="pickupTime"></div>
+              <div class="mb-3 d-none" id="tableNumberField"><label class="form-label fw-600">Table Number</label><input type="text" class="form-control" id="tableNumber" placeholder="e.g. T5"></div>
+
+              <!-- Payment Method -->
+              <div class="mb-2">
+                <label class="form-label fw-600">Payment Method</label>
+                <select class="form-select" id="paymentMethod" onchange="showPaymentDetails()">
+                  <option value="cod">💵 Cash on Delivery / Pickup</option>
+                  <option value="jazzcash">📱 JazzCash</option>
+                  <option value="easypaisa">💚 EasyPaisa</option>
+                  <option value="card">💳 Debit / Credit Card</option>
+                  <option value="bank-transfer">🏦 Bank Transfer</option>
+                </select>
+              </div>
+
+              <!-- Payment Details (shown for card/easypaisa/jazzcash) -->
+              <div id="paymentDetailsBox" class="d-none mb-3 p-3 rounded-3" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)">
+                <div id="cardFields" class="d-none">
+                  <p class="text-warning fw-700 mb-2" style="font-size:.8rem">💳 Enter Card Details</p>
+                  <input class="form-control mb-2" id="cardNumber" placeholder="Card Number (16 digits)" maxlength="19">
+                  <div class="row g-2">
+                    <div class="col-6"><input class="form-control" id="cardExpiry" placeholder="MM/YY" maxlength="5"></div>
+                    <div class="col-6"><input class="form-control" id="cardCvv" placeholder="CVV" maxlength="3"></div>
+                  </div>
+                  <input class="form-control mt-2" id="cardName" placeholder="Name on Card">
+                </div>
+                <div id="easypaisaFields" class="d-none">
+                  <p class="text-success fw-700 mb-2" style="font-size:.8rem">💚 EasyPaisa Payment</p>
+                  <p style="font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:10px">Send payment to: <strong class="text-warning">0313-XXXXXXX</strong> (Kabir's Restaurant)</p>
+                  <input class="form-control mb-2" id="epSenderNumber" placeholder="Your EasyPaisa number">
+                  <input class="form-control" id="epTransactionId" placeholder="Transaction ID / Reference No.">
+                </div>
+                <div id="jazzcashFields" class="d-none">
+                  <p style="color:rgba(255,255,255,.7);font-size:.8rem;margin-bottom:8px">📱 JazzCash Payment</p>
+                  <p style="font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:10px">Send payment to: <strong class="text-warning">0300-XXXXXXX</strong> (Kabir's Restaurant)</p>
+                  <input class="form-control mb-2" id="jcSenderNumber" placeholder="Your JazzCash number">
+                  <input class="form-control" id="jcTransactionId" placeholder="Transaction ID / Reference No.">
+                </div>
+                <div id="bankFields" class="d-none">
+                  <p style="color:rgba(255,255,255,.7);font-size:.8rem;font-weight:700;margin-bottom:8px">🏦 Bank Transfer Details</p>
+                  <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:12px;font-size:.8rem;color:rgba(255,255,255,.7);margin-bottom:10px;line-height:1.8">
+                    Bank: <strong>HBL</strong><br>Account: <strong>0123-4567890-001</strong><br>IBAN: <strong>PK00HABB0000000123456789</strong><br>Name: <strong>Kabir's Restaurant</strong>
+                  </div>
+                  <input class="form-control" id="bankTxnId" placeholder="Transaction Reference No.">
+                </div>
+              </div>
+
+              <!-- Coupon Code -->
+              <div class="mb-3">
+                <label class="form-label fw-600">🎟️ Promo Code <small class="text-muted fw-400">(optional)</small></label>
+                <div class="d-flex gap-2">
+                  <input type="text" class="form-control text-uppercase" id="couponInput" placeholder="e.g. KABIR20" style="letter-spacing:1.5px">
+                  <button type="button" class="btn btn-outline-warning px-3" onclick="applyCoupon()" id="couponBtn">Apply</button>
+                </div>
+                <div id="couponMsg" style="font-size:.78rem;margin-top:6px"></div>
+              </div>
+
+              <!-- Loyalty Points -->
+              <div id="loyaltyBox" class="d-none mb-3 p-3 rounded-3" style="background:rgba(240,193,75,.07);border:1px solid rgba(240,193,75,.25)">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <p class="fw-700 text-warning mb-0" style="font-size:.82rem">⭐ Loyalty Points: <span id="loyaltyPoints">0</span></p>
+                    <p style="font-size:.72rem;color:rgba(255,255,255,.5);margin-top:3px">100 points = Rs.50 discount</p>
+                  </div>
+                  <div class="form-check form-switch" id="loyaltyRedeemWrap" style="display:none!important">
+                    <input class="form-check-input" type="checkbox" id="loyaltyRedeem" onchange="updateOrderSummary()">
+                    <label class="form-check-label text-warning fw-600" style="font-size:.78rem" for="loyaltyRedeem">Redeem</label>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold w-100 py-3 mt-1">
+                <i class="fa-solid fa-check me-2"></i>Place Order
+              </button>
+            </form>
+          </div>
+          <div class="col-lg-5">
+            <div class="checkout-summary-box">
+              <h6 class="text-gold mb-3"><i class="fa-solid fa-receipt me-2"></i>Order Summary</h6>
+              <div id="checkoutItems" class="checkout-items-list"></div>
+              <div id="discountRow" class="d-none co-disc-row">
+                <span style="color:rgba(255,255,255,.6)">🎟️ Coupon Discount</span>
+                <span class="text-success fw-700">- Rs. <span id="discountAmt">0</span></span>
+              </div>
+              <div id="loyaltyDiscRow" class="d-none co-disc-row">
+                <span style="color:rgba(255,255,255,.6)">⭐ Loyalty Discount</span>
+                <span class="text-warning fw-700">- Rs. <span id="loyaltyDiscAmt">0</span></span>
+              </div>
+              <div class="checkout-total-row">
+                <span class="fw-700">Total</span>
+                <span class="text-gold fw-800 fs-5">Rs. <span id="checkoutTotal">0</span></span>
+              </div>
+              <div id="pointsEarnRow" style="font-size:.72rem;color:rgba(255,255,255,.4);text-align:right;margin-top:5px">
+                You'll earn <span id="pointsPreview">0</span> loyalty points with this order
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Auto-format card number with spaces
+  document.addEventListener('input', function(e) {
+    if (e.target.id === 'cardNumber') {
+      let v = e.target.value.replace(/\D/g,'').slice(0,16);
+      e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+    }
+    if (e.target.id === 'cardExpiry') {
+      let v = e.target.value.replace(/\D/g,'').slice(0,4);
+      if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+      e.target.value = v;
+    }
+    if (e.target.id === 'cardCvv') {
+      e.target.value = e.target.value.replace(/\D/g,'').slice(0,3);
+    }
+  });
+
+  document.querySelectorAll('#orderTypeGroup input[name="orderType"]').forEach(function(radio){
+    radio.addEventListener('change',function(){
+      var a=document.getElementById('addressField'),p=document.getElementById('pickupTimeField'),t=document.getElementById('tableNumberField'),ca=document.getElementById('custAddress');
+      a.classList.add('d-none');p.classList.add('d-none');t.classList.add('d-none');ca.required=false;
+      if(this.value==='delivery'){a.classList.remove('d-none');ca.required=true;}
+      else if(this.value==='takeaway'){p.classList.remove('d-none');}
+      else if(this.value==='dine-in'){t.classList.remove('d-none');}
+    });
+  });
+</script>
+
+<!-- FOOD DETAIL MODAL -->
+<div class="modal fade" id="foodModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content food-modal-content">
+      <button type="button" class="food-modal-close" data-bs-dismiss="modal">&times;</button>
+      <div class="food-modal-inner">
+        <div class="food-modal-img-wrap">
+          <img id="fmImg" src="" alt="" class="food-modal-img">
+          <span id="fmCat" class="food-modal-cat-badge"></span>
+        </div>
+        <div class="food-modal-body">
+          <h2 id="fmName" class="food-modal-name"></h2>
+          <div class="food-modal-price-row">
+            <span id="fmPrice" class="food-modal-price"></span>
+            <span id="fmAvail" class="food-modal-avail"></span>
+          </div>
+          <p id="fmDesc" class="food-modal-desc"></p>
+          <div class="food-modal-qty-row">
+            <div class="fm-qty-ctrl">
+              <button onclick="fmChangeQty(-1)">&#8722;</button>
+              <span id="fmQty">1</span>
+              <button onclick="fmChangeQty(1)">&#43;</button>
+            </div>
+            <button class="btn btn-gold flex-1" id="fmAddBtn" onclick="fmAddToCart()">
+              <i class="fa-solid fa-cart-plus me-2"></i>Add &mdash; Rs. <span id="fmTotal">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Success Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="orderToast" class="toast text-bg-success" role="alert">
+    <div class="d-flex">
+      <div class="toast-body"><i class="fa-solid fa-circle-check me-2"></i>Order placed! We'll contact you shortly. 🎉</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="js/menu-data.js"></script>
+<script src="js/script.js"></script>

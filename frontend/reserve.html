@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Book a Table — Kabir's Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#f0c14b;--red:#d4242a;--bg:#0e0e0e;--bg2:#161616;--bg3:#1d1d1d;--border:rgba(255,255,255,.1);--text:#f5f5f5;--muted:rgba(255,255,255,.55)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:rgba(14,14,14,.97);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;text-decoration:none}<br>.nav-brand em{color:var(--gold);font-style:normal}
+.nav-back{color:var(--muted);font-size:.82rem;text-decoration:none;display:flex;align-items:center;gap:6px;transition:.2s}
+.nav-back:hover{color:var(--gold)}
+.hero{padding:70px 20px 50px;text-align:center;background:linear-gradient(180deg,rgba(240,193,75,.05),transparent)}
+.hero-tag{display:inline-block;background:rgba(240,193,75,.12);border:1px solid rgba(240,193,75,.3);color:var(--gold);font-size:.72rem;font-weight:700;padding:6px 16px;border-radius:30px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:#fff;line-height:1.15;margin-bottom:14px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{color:var(--muted);font-size:.95rem;max-width:480px;margin:0 auto;line-height:1.7}
+.main{max-width:580px;margin:0 auto;padding:0 20px 80px}
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.section-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-lbl::after{content:'';flex:1;height:1px;background:rgba(240,193,75,.2)}
+/* branch selector */
+.branch-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.branch-opt input{display:none}
+.branch-lbl{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:16px 12px;border:1.5px solid var(--border);border-radius:13px;
+  cursor:pointer;transition:.2s;background:var(--bg3);
+}
+.branch-lbl:hover{border-color:rgba(240,193,75,.4)}
+.branch-ico{font-size:1.8rem}
+.branch-name{font-size:.85rem;font-weight:700;color:var(--text)}
+.branch-addr{font-size:.7rem;color:var(--muted);text-align:center}
+.branch-opt input:checked+.branch-lbl{border-color:var(--gold);background:rgba(240,193,75,.08)}
+/* form fields */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:12px 15px;
+  border:1.5px solid var(--border);border-radius:11px;
+  font-size:.88rem;outline:none;transition:.2s;
+  font-family:'Inter',sans-serif;background:var(--bg3);color:var(--text);
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(240,193,75,.6);background:var(--bg2);box-shadow:0 0 0 4px rgba(240,193,75,.08)}
+.fg select option{background:var(--bg2)}
+.fg textarea{resize:vertical;min-height:80px}
+.fg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* guests selector */
+.guests-row{display:flex;gap:8px;flex-wrap:wrap}
+.g-opt input{display:none}
+.g-lbl{
+  width:44px;height:44px;border:1.5px solid var(--border);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:.88rem;font-weight:700;color:var(--muted);transition:.2s;
+  background:var(--bg3);
+}
+.g-lbl:hover{border-color:rgba(240,193,75,.4);color:var(--gold)}
+.g-opt input:checked+.g-lbl{background:var(--gold);border-color:var(--gold);color:#1a1a1a}
+/* submit */
+.submit-btn{
+  width:100%;padding:16px;margin-top:6px;
+  background:linear-gradient(135deg,var(--red),#e11d48);
+  border:none;border-radius:13px;color:#fff;
+  font-family:'Inter',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 28px rgba(212,36,42,.4);transition:.22s;letter-spacing:.3px;
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(212,36,42,.5)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+/* success */
+.success-box{display:none;text-align:center;padding:40px 28px}
+.success-ico{font-size:4rem;margin-bottom:16px;line-height:1}
+.success-box h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:#fff;margin-bottom:10px}
+.success-box p{color:var(--muted);line-height:1.7;margin-bottom:22px}
+.success-id{display:inline-block;background:rgba(240,193,75,.12);border:1px solid rgba(240,193,75,.3);color:var(--gold);padding:8px 20px;border-radius:10px;font-size:.88rem;font-weight:700;margin-bottom:22px}
+.back-home{padding:12px 28px;background:var(--gold);color:#1a1a1a;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;font-size:.9rem;text-decoration:none;display:inline-block}
+footer{text-align:center;padding:30px;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="/"><em>Kabir's</em> Restaurant</a>
+  <a class="nav-back" href="/">← Back to Home</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Table Reservations</div>
+  <h1>Book a Table at<br><em>Kabir's Restaurant</em></h1>
+  <p>Reserve your spot for an unforgettable dining experience. We'll confirm your booking within 30 minutes.</p>
+</div>
+
+<div class="main">
+  <div class="form-card" id="formCard">
+    <div class="section-lbl">Choose Branch</div>
+    <div class="branch-group">
+      <label class="branch-opt"><input type="radio" name="branch" value="cantt" checked><div class="branch-lbl"><span class="branch-ico">🏛️</span><span class="branch-name">Cantt Branch</span><span class="branch-addr">Saddar, Peshawar Cantt</span></div></label>
+      <label class="branch-opt"><input type="radio" name="branch" value="hayatabad"><div class="branch-lbl"><span class="branch-ico">🌆</span><span class="branch-name">Hayatabad Branch</span><span class="branch-addr">Phase 1, Hayatabad, Peshawar</span></div></label>
+    </div>
+
+    <div class="section-lbl">Your Details</div>
+    <div class="fg-2">
+      <div class="fg"><label>Full Name *</label><input type="text" id="rName" placeholder="Your name" required></div>
+      <div class="fg"><label>Phone *</label><input type="tel" id="rPhone" placeholder="03xx-xxxxxxx" required></div>
+    </div>
+    <div class="fg"><label>Email <span style="font-weight:400;text-transform:none">(optional)</span></label><input type="email" id="rEmail" placeholder="you@example.com"></div>
+
+    <div class="section-lbl" style="margin-top:8px">Date & Time</div>
+    <div class="fg-2">
+      <div class="fg"><label>Date *</label><input type="date" id="rDate" required></div>
+      <div class="fg"><label>Time *</label>
+        <select id="rTime">
+          <option value="">Select time…</option>
+          <option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option>
+          <option>14:00</option><option>14:30</option><option>18:00</option><option>18:30</option>
+          <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option>
+          <option>21:00</option><option>21:30</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>Number of Guests *</label>
+      <div class="guests-row" id="guestsRow">
+        <label class="g-opt"><input type="radio" name="guests" value="1"><span class="g-lbl">1</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="2" checked><span class="g-lbl">2</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="3"><span class="g-lbl">3</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="4"><span class="g-lbl">4</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="5"><span class="g-lbl">5</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="6"><span class="g-lbl">6</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="8"><span class="g-lbl">8</span></label>
+        <label class="g-opt"><input type="radio" name="guests" value="10"><span class="g-lbl">10+</span></label>
+      </div>
+    </div>
+    <div class="fg"><label>Special Requests <span style="font-weight:400;text-transform:none">(optional)</span></label><textarea id="rNotes" placeholder="Birthday celebration, dietary requirements, window seat…"></textarea></div>
+    <button class="submit-btn" id="submitBtn" onclick="submitReservation()">🪑 Book My Table</button>
+  </div>
+
+  <div class="success-box" id="successBox">
+    <div class="success-ico">🎉</div>
+    <h2>Table Reserved!</h2>
+    <p>Your table has been booked successfully. We'll call you on <strong id="confPhone"></strong> to confirm within 30 minutes.</p>
+    <div class="success-id" id="confId"></div>
+    <br>
+    <a class="back-home" href="/">← Back to Home</a>
+  </div>
+</div>
+
+<footer>© 2025 Kabir's Restaurant — Peshawar | <a href="/" style="color:inherit">Home</a></footer>
+
+<script>
+// Set minimum date to today
+document.getElementById('rDate').min = new Date().toISOString().split('T')[0];
+
+async function submitReservation(){
+  const name=document.getElementById('rName').value.trim();
+  const phone=document.getElementById('rPhone').value.trim();
+  const date=document.getElementById('rDate').value;
+  const time=document.getElementById('rTime').value;
+  const guests=document.querySelector('input[name="guests"]:checked')?.value;
+  const branch=document.querySelector('input[name="branch"]:checked')?.value||'cantt';
+  if(!name){alert('Please enter your name');return;}
+  if(!phone){alert('Please enter your phone number');return;}
+  if(!date){alert('Please select a date');return;}
+  if(!time){alert('Please select a time');return;}
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Booking…';
+  try{
+    const res=await fetch('/api/reservations',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        customerName:name,phone,email:document.getElementById('rEmail').value,
+        date,time,guests:Number(guests||2),
+        notes:document.getElementById('rNotes').value,branch
+      })
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.message||'Failed');
+    document.getElementById('formCard').style.display='none';
+    document.getElementById('confPhone').textContent=phone;
+    document.getElementById('confId').textContent='Reservation #'+data.reservation._id.slice(-6).toUpperCase();
+    document.getElementById('successBox').style.display='block';
+  }catch(e){
+    alert('Booking failed: '+e.message);
+    btn.disabled=false;btn.textContent='🪑 Book My Table';
+  }
+}
+</script>
+</body>
+</html>

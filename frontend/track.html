@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Track Order — Kabir's Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;color:#fff}
+.header{text-align:center;margin-bottom:32px;margin-top:20px}
+.logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#e11d48,#f43f5e);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px;box-shadow:0 8px 28px rgba(225,29,72,.5)}
+.header h1{font-size:1.6rem;font-weight:800;color:#fff}
+.header h1 em{color:#fbbf24;font-style:normal}
+.header p{color:rgba(255,255,255,.5);font-size:.85rem;margin-top:5px}
+.search-card{background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px;width:100%;max-width:520px;margin-bottom:24px}
+.search-card h2{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.search-row{display:flex;gap:10px}
+.search-row input{flex:1;padding:12px 16px;border:1.5px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:.9rem;outline:none;font-family:inherit;transition:.2s}
+.search-row input::placeholder{color:rgba(255,255,255,.35)}
+.search-row input:focus{border-color:#e11d48;background:rgba(255,255,255,.12)}
+.track-btn{padding:12px 22px;background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;border:none;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;font-family:inherit;white-space:nowrap;box-shadow:0 4px 16px rgba(225,29,72,.4);transition:.2s}
+.track-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(225,29,72,.5)}
+.hint{font-size:.72rem;color:rgba(255,255,255,.3);margin-top:8px}
+
+/* result card */
+.result{width:100%;max-width:520px;display:none}
+.result.show{display:block}
+.order-card{background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-bottom:16px}
+.oc-top{padding:18px 22px;background:linear-gradient(135deg,rgba(225,29,72,.3),rgba(244,63,94,.15));border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between}
+.oc-id{font-weight:900;font-size:1.2rem}
+.oc-name{font-size:.82rem;color:rgba(255,255,255,.6);margin-top:2px}
+.status-badge{padding:7px 14px;border-radius:20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.sb-pending          {background:rgba(245,158,11,.2);color:#fbbf24;border:1.5px solid rgba(245,158,11,.4)}
+.sb-confirmed        {background:rgba(37,99,235,.2);color:#60a5fa;border:1.5px solid rgba(37,99,235,.4)}
+.sb-preparing        {background:rgba(219,39,119,.2);color:#f9a8d4;border:1.5px solid rgba(219,39,119,.4)}
+.sb-out-for-delivery {background:rgba(8,145,178,.2);color:#67e8f9;border:1.5px solid rgba(8,145,178,.4)}
+.sb-delivered        {background:rgba(5,150,105,.2);color:#6ee7b7;border:1.5px solid rgba(5,150,105,.4)}
+.sb-cancelled        {background:rgba(100,116,139,.2);color:#94a3b8;border:1.5px solid rgba(100,116,139,.4)}
+
+/* progress steps */
+.progress-wrap{padding:22px}
+.progress-steps{display:flex;align-items:flex-start;gap:0;position:relative;margin-bottom:24px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.step-line{position:absolute;top:18px;left:50%;right:-50%;height:3px;background:rgba(255,255,255,.1);z-index:0}
+.step:last-child .step-line{display:none}
+.step-line.done{background:linear-gradient(90deg,#059669,#34d399)}
+.step-circle{width:36px;height:36px;border-radius:50%;border:2.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:1rem;z-index:1;transition:.3s}
+.step-circle.done{background:linear-gradient(135deg,#059669,#10b981);border-color:#059669;box-shadow:0 0 16px rgba(16,185,129,.5)}
+.step-circle.active{background:linear-gradient(135deg,#e11d48,#f43f5e);border-color:#e11d48;box-shadow:0 0 16px rgba(225,29,72,.5);animation:activePulse 1.5s infinite}
+@keyframes activePulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.5)}50%{box-shadow:0 0 0 8px rgba(225,29,72,0)}}
+.step-label{font-size:.62rem;font-weight:600;color:rgba(255,255,255,.4);margin-top:7px;text-align:center;text-transform:uppercase;letter-spacing:.5px}
+.step-label.done,.step-label.active{color:rgba(255,255,255,.85)}
+
+/* timer */
+.timer-wrap{background:rgba(225,29,72,.1);border:1px solid rgba(225,29,72,.25);border-radius:14px;padding:14px 18px;text-align:center;margin-bottom:18px;display:none}
+.timer-wrap.show{display:block}
+.timer-title{font-size:.72rem;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.timer-val{font-size:2rem;font-weight:900;color:#f43f5e;font-variant-numeric:tabular-nums}
+.timer-sub{font-size:.72rem;color:rgba(255,255,255,.4);margin-top:3px}
+
+/* kitchen note */
+.kitchen-note{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.82rem;color:#fcd34d;display:none}
+.kitchen-note.show{display:flex;align-items:flex-start;gap:8px}
+
+/* order items */
+.order-items{border-top:1px solid rgba(255,255,255,.08);padding:16px 22px}
+.items-title{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.35);font-weight:700;margin-bottom:11px}
+.item-row{display:flex;justify-content:space-between;padding:5px 0;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.item-row:last-child{border:none}
+.item-n{color:rgba(255,255,255,.8)}
+.item-p{color:rgba(255,255,255,.5);font-weight:600}
+.total-row{display:flex;justify-content:space-between;padding:12px 22px;background:rgba(225,29,72,.08);border-top:1px solid rgba(255,255,255,.08);font-weight:800;font-size:.95rem}
+.total-row .lbl{color:rgba(255,255,255,.7)}
+.total-row .val{color:#f87171}
+
+/* auto refresh pill */
+.auto-pill{display:flex;align-items:center;gap:6px;background:rgba(5,150,105,.15);border:1px solid rgba(5,150,105,.25);color:#6ee7b7;padding:5px 12px;border-radius:20px;font-size:.7rem;font-weight:600;margin:0 auto 16px;width:fit-content}
+.auto-dot{width:6px;height:6px;background:#6ee7b7;border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.error-msg{background:rgba(225,29,72,.15);border:1px solid rgba(225,29,72,.3);border-radius:14px;padding:20px;text-align:center;color:#fca5a5;font-size:.88rem}
+.back-link{color:rgba(255,255,255,.4);text-decoration:none;font-size:.8rem;text-align:center;display:block;margin-top:14px}
+.back-link:hover{color:rgba(255,255,255,.8)}
+.spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.1);border-top-color:#e11d48;border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">🍽️</div>
+  <h1><em>Kabir's</em> Restaurant</h1>
+  <p>Live Order Tracking</p>
+</div>
+
+<div class="search-card">
+  <h2>📦 Track Your Order</h2>
+  <div class="search-row">
+    <input type="text" id="orderIdInput" placeholder="Enter your Order ID (e.g. ABC123)" autocomplete="off" maxlength="24">
+    <button class="track-btn" onclick="trackOrder()">Track →</button>
+  </div>
+  <div class="hint">Your order ID was shown after placing the order and sent via email/SMS</div>
+</div>
+
+<div class="result" id="result"></div>
+
+<a class="back-link" href="/">← Back to Kabir's Restaurant</a>
+
+<script>
+let trackInterval = null;
+let currentOrderId = null;
+let timerInterval = null;
+
+const STEPS = [
+  { key:'pending',           icon:'🕐', label:'Order Placed' },
+  { key:'confirmed',         icon:'✅', label:'Confirmed' },
+  { key:'preparing',         icon:'👨‍🍳', label:'Preparing' },
+  { key:'out-for-delivery',  icon:'🚴', label:'On the Way' },
+  { key:'delivered',         icon:'🎉', label:'Delivered' },
+];
+const STEP_KEYS = STEPS.map(s=>s.key);
+
+// Pre-fill from URL param
+const urlParams = new URLSearchParams(location.search);
+const preId = urlParams.get('id');
+if (preId) { document.getElementById('orderIdInput').value = preId; trackOrder(); }
+
+document.getElementById('orderIdInput').addEventListener('keydown', e => { if(e.key==='Enter') trackOrder(); });
+
+async function trackOrder() {
+  const raw = document.getElementById('orderIdInput').value.trim().toLowerCase();
+  if (!raw) return;
+  const res = document.getElementById('result');
+  res.innerHTML = '<div class="spin"></div>';
+  res.classList.add('show');
+  if (trackInterval) clearInterval(trackInterval);
+  if (timerInterval) clearInterval(timerInterval);
+  try {
+    const data = await fetch(`/api/orders/track/${raw}`).then(r => r.json());
+    if (data.message) { res.innerHTML = `<div class="error-msg">❌ ${data.message}<br><small style="opacity:.6">Check your order ID and try again</small></div>`; return; }
+    currentOrderId = raw;
+    renderResult(data);
+    // auto refresh every 30s
+    trackInterval = setInterval(async () => {
+      try {
+        const fresh = await fetch(`/api/orders/track/${currentOrderId}`).then(r=>r.json());
+        if (!fresh.message) renderResult(fresh);
+      } catch(e){}
+    }, 30000);
+  } catch(e) {
+    res.innerHTML = '<div class="error-msg">❌ Could not connect. Please try again.</div>';
+  }
+}
+
+function renderResult(o) {
+  const sid = o._id.slice(-6).toUpperCase();
+  const statusIdx = STEP_KEYS.indexOf(o.status);
+  const cancelled = o.status === 'cancelled';
+  const Rs = n => 'Rs. ' + Number(n||0).toLocaleString();
+
+  // progress steps html
+  const stepsHtml = STEPS.map((s, i) => {
+    const done   = !cancelled && i < statusIdx;
+    const active = !cancelled && i === statusIdx;
+    const lineClass = (!cancelled && i < statusIdx) ? 'done' : '';
+    return `<div class="step">
+      <div class="step-line ${lineClass}"></div>
+      <div class="step-circle ${done?'done':active?'active':''}">${s.icon}</div>
+      <div class="step-label ${done||active?'done':''}">${s.label}</div>
+    </div>`;
+  }).join('');
+
+  // timer
+  let timerHtml = '';
+  if (o.estimatedTime && o.estimatedSetAt && !['delivered','cancelled'].includes(o.status)) {
+    const setAt = new Date(o.estimatedSetAt).getTime();
+    const endAt = setAt + o.estimatedTime * 60 * 1000;
+    const remaining = Math.max(0, endAt - Date.now());
+    if (remaining > 0) {
+      const mins = Math.floor(remaining/60000);
+      const secs = Math.floor((remaining%60000)/1000);
+      timerHtml = `<div class="timer-wrap show" id="timerWrap">
+        <div class="timer-title">⏱️ Estimated Delivery Time</div>
+        <div class="timer-val" id="timerVal">${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}</div>
+        <div class="timer-sub">minutes remaining</div>
+      </div>`;
+    }
+  }
+
+  // kitchen note
+  const noteHtml = o.kitchenNotes ? `<div class="kitchen-note show"><span>📝</span><span><strong>Kitchen Note:</strong> ${o.kitchenNotes}</span></div>` : '';
+
+  // items
+  const itemsHtml = (o.items||[]).map(i => `<div class="item-row"><span class="item-n">${i.name} × ${i.qty}</span><span class="item-p">${Rs(i.price*i.qty)}</span></div>`).join('');
+
+  document.getElementById('result').innerHTML = `
+    <div class="auto-pill"><div class="auto-dot"></div>Auto-updating every 30s</div>
+    <div class="order-card">
+      <div class="oc-top">
+        <div>
+          <div class="oc-id">#${sid}</div>
+          <div class="oc-name">Hello, ${o.customerName} 👋</div>
+        </div>
+        <span class="status-badge sb-${o.status}">${o.status.replace(/-/g,' ')}</span>
+      </div>
+      <div class="progress-wrap">
+        ${cancelled ? `<div style="text-align:center;padding:20px;color:#fca5a5;font-size:.9rem">❌ This order has been cancelled.<br><small style="opacity:.6">Please contact us for more info.</small></div>` : `<div class="progress-steps">${stepsHtml}</div>`}
+        ${timerHtml}
+        ${noteHtml}
+      </div>
+      <div class="order-items">
+        <div class="items-title">🛒 Your Items</div>
+        ${itemsHtml}
+      </div>
+      <div class="total-row"><span class="lbl">Total Amount</span><span class="val">${Rs(o.total)}</span></div>
+    </div>`;
+
+  // start countdown timer
+  if (timerInterval) clearInterval(timerInterval);
+  if (o.estimatedTime && o.estimatedSetAt) {
+    const setAt = new Date(o.estimatedSetAt).getTime();
+    const endAt = setAt + o.estimatedTime * 60 * 1000;
+    timerInterval = setInterval(() => {
+      const rem = Math.max(0, endAt - Date.now());
+      const tv = document.getElementById('timerVal');
+      if (tv) {
+        const m = Math.floor(rem/60000);
+        const s = Math.floor((rem%60000)/1000);
+        tv.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (rem === 0) clearInterval(timerInterval);
+      }
+    }, 1000);
+  }
+}
+</script>
+</body>
+</html>

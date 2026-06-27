@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Kabir's Restaurant — Kitchen Command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Live website palette — exact match */
+  --bg:#0e0e0e;
+  --bg2:#161616;
+  --bg3:#1d1d1d;
+  --bg4:#242424;
+  --red:#d4242a;
+  --red2:#ff3b3b;
+  --gold:#f0c14b;
+  --gold2:#d4af37;
+  --gold3:rgba(240,193,75,.12);
+  --gold4:rgba(240,193,75,.25);
+  --white:#fff;
+  --text:#f5f5f5;
+  --muted:rgba(255,255,255,.55);
+  --subtle:rgba(255,255,255,.28);
+  --border:rgba(255,255,255,.08);
+  --border2:rgba(255,255,255,.14);
+  --green:#2ecc71;--green-d:#1a7a42;--green-l:rgba(46,204,113,.12);--green-b:rgba(46,204,113,.3);
+  --blue:#3b82f6;--blue-l:rgba(59,130,246,.12);--blue-b:rgba(59,130,246,.3);
+  --amber:#f59e0b;--amber-l:rgba(245,158,11,.12);--amber-b:rgba(245,158,11,.3);
+  --pink:#ec4899;--pink-l:rgba(236,72,153,.12);--pink-b:rgba(236,72,153,.3);
+  --cyan:#06b6d4;--cyan-l:rgba(6,182,212,.12);--cyan-b:rgba(6,182,212,.3);
+  --slate:rgba(255,255,255,.38);--slate-l:rgba(255,255,255,.06);--slate-b:rgba(255,255,255,.15);
+  --sh1:0 2px 8px rgba(0,0,0,.4);
+  --sh2:0 8px 24px rgba(0,0,0,.5);
+  --sh3:0 20px 50px rgba(0,0,0,.6);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:13px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.app{display:flex;min-height:100vh}
+
+/* ══ SIDEBAR ══ */
+.sb{
+  width:250px;flex-shrink:0;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+}
+.sb-top{
+  padding:22px 20px 18px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--bg3),var(--bg2));
+}
+.sb-logo-row{display:flex;align-items:center;gap:12px}
+.sb-logo-circle{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#e11d48);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;flex-shrink:0;
+  box-shadow:0 4px 16px rgba(212,36,42,.45);
+}
+.sb-name{font-family:var(--serif);font-size:.98rem;color:var(--white);font-weight:700;line-height:1.25}
+.sb-name em{color:var(--gold);font-style:normal}
+.sb-tag{font-size:.6rem;color:var(--subtle);text-transform:uppercase;letter-spacing:2.5px;margin-top:3px;font-weight:600}
+
+/* live badge */
+.sb-live{
+  display:flex;align-items:center;gap:7px;
+  margin-top:14px;padding:7px 12px;
+  background:var(--green-l);border:1px solid var(--green-b);
+  border-radius:8px;font-size:.7rem;font-weight:700;color:var(--green);
+  letter-spacing:.4px;
+}
+.sb-live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+.sb-nav{padding:14px 0;flex:1}
+.sb-section{
+  font-size:.58rem;color:var(--subtle);text-transform:uppercase;letter-spacing:2.5px;
+  font-weight:700;padding:10px 20px 6px;display:flex;align-items:center;gap:8px;
+}
+.sb-section::after{content:'';flex:1;height:1px;background:var(--border)}
+.sb-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;margin:1px 10px;border-radius:10px;
+  color:var(--muted);cursor:pointer;transition:all .18s;
+  font-size:.82rem;font-weight:600;border:none;background:none;
+  width:calc(100% - 20px);text-align:left;text-decoration:none;font-family:inherit;
+  position:relative;
+}
+.sb-btn .ico{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.sb-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.sb-btn.on{
+  background:linear-gradient(90deg,var(--gold3),transparent);
+  color:var(--gold);border-left:2px solid var(--gold);
+  margin-left:10px;padding-left:10px;font-weight:700;
+}
+.sb-chip{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:.58rem;font-weight:800;padding:2px 7px;
+  border-radius:20px;min-width:20px;text-align:center;
+  animation:chipPulse 2s infinite;
+}
+@keyframes chipPulse{0%,100%{opacity:1}50%{opacity:.7}}
+.sb-footer{padding:14px 16px;border-top:1px solid var(--border)}
+.sb-footer a{
+  display:flex;align-items:center;gap:9px;
+  color:var(--subtle);font-size:.77rem;font-weight:600;
+  text-decoration:none;padding:8px 10px;border-radius:8px;transition:.18s;
+  margin-bottom:4px;
+}
+.sb-footer a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.sb-logout{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(212,36,42,.1);border:1px solid rgba(212,36,42,.25);
+  color:#f87171;padding:9px 12px;border-radius:9px;cursor:pointer;
+  font-size:.78rem;font-weight:700;transition:.18s;width:100%;
+  font-family:inherit;margin-top:6px;
+}
+.sb-logout:hover{background:rgba(212,36,42,.2);color:#fca5a5}
+
+/* ══ TOPBAR ══ */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  background:rgba(22,22,22,.97);backdrop-filter:blur(16px);
+  height:58px;padding:0 26px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-page{font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--white)}
+.tb-sep{color:var(--subtle);font-size:.85rem}
+.tb-sub{font-size:.8rem;color:var(--muted);font-weight:500}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-btn{
+  padding:6px 13px;border-radius:8px;
+  border:1px solid var(--border2);background:var(--bg3);
+  cursor:pointer;font-size:.75rem;font-weight:600;color:var(--muted);
+  transition:.18s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;
+}
+.tb-btn:hover{border-color:var(--gold4);color:var(--gold);background:var(--gold3)}
+
+/* ══ PAGES ══ */
+.page{display:none;padding:22px 26px;animation:fadeUp .2s ease}
+.page.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ══ PAGE HEADER ══ */
+.pg-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;flex-wrap:wrap;gap:12px;
+}
+.pg-hd-left h2{
+  font-family:var(--serif);font-size:1.4rem;font-weight:700;
+  color:var(--white);line-height:1.2;
+}
+.pg-hd-left p{font-size:.8rem;color:var(--muted);margin-top:4px;font-weight:500}
+.pg-hd-right{display:flex;align-items:center;gap:8px}
+
+/* ══ STATS STRIP ══ */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin-bottom:22px;
+}
+.stat-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:14px;
+  padding:16px 18px;display:flex;align-items:center;gap:13px;
+  transition:all .2s;cursor:default;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent,var(--gold));
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--border2)}
+.stat-ico{
+  width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  background:var(--ico-bg,var(--gold3));
+}
+.stat-val{font-size:1.65rem;font-weight:800;color:var(--white);line-height:1;letter-spacing:-.02em}
+.stat-lbl{font-size:.63rem;color:var(--muted);margin-top:4px;font-weight:700;text-transform:uppercase;letter-spacing:.9px}
+.s-total{--accent:var(--gold);--ico-bg:var(--gold3)}
+.s-pend {--accent:var(--amber);--ico-bg:var(--amber-l)}
+.s-conf {--accent:var(--blue);--ico-bg:var(--blue-l)}
+.s-prep {--accent:var(--pink);--ico-bg:var(--pink-l)}
+.s-ride {--accent:var(--cyan);--ico-bg:var(--cyan-l)}
+.s-done {--accent:var(--green);--ico-bg:var(--green-l)}
+.s-canc {--accent:var(--slate);--ico-bg:var(--slate-l)}
+.s-rev  {--accent:var(--gold2);--ico-bg:var(--gold3)}
+.s-rev .stat-val{font-size:1.1rem}
+
+/* ══ FILTER BAR ══ */
+.filter-bar{
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+  padding:10px 14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:14px;
+}
+.flt{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:8px;border:1px solid var(--border2);
+  background:var(--bg4);cursor:pointer;font-size:.74rem;font-weight:600;
+  color:var(--muted);transition:all .15s;white-space:nowrap;font-family:inherit;
+}
+.flt:hover{border-color:var(--gold4);color:var(--gold)}
+.flt.on{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-weight:700}
+.type-bar-label{font-size:.66rem;font-weight:700;color:var(--subtle);text-transform:uppercase;letter-spacing:1.2px;white-space:nowrap}
+.srch-wrap{margin-left:auto;position:relative}
+.srch-wrap input{
+  padding:7px 12px 7px 32px;
+  border:1px solid var(--border2);border-radius:9px;
+  font-size:.79rem;outline:none;width:200px;transition:.18s;
+  background:var(--bg4);font-family:inherit;font-weight:500;color:var(--text);
+}
+.srch-wrap input:focus{border-color:var(--gold4);background:var(--bg3);box-shadow:0 0 0 3px var(--gold3)}
+.srch-wrap input::placeholder{color:var(--subtle)}
+.srch-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--subtle);pointer-events:none;font-size:.82rem}
+
+/* ══ ORDERS GRID ══ */
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(365px,1fr));gap:16px}
+
+/* ══ ORDER CARD ══ */
+.oc{
+  background:var(--bg3);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:all .22s;display:flex;flex-direction:column;
+}
+.oc:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:var(--border2)}
+.oc-stripe{height:3px}
+.s-pending          .oc-stripe{background:var(--amber)}
+.s-confirmed        .oc-stripe{background:var(--blue)}
+.s-preparing        .oc-stripe{background:var(--pink)}
+.s-out-for-delivery .oc-stripe{background:var(--cyan)}
+.s-delivered        .oc-stripe{background:var(--green)}
+.s-cancelled        .oc-stripe{background:var(--slate)}
+
+.oc-head{
+  padding:13px 16px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:var(--bg4);
+}
+.oc-id-area .oc-label{font-size:.57rem;text-transform:uppercase;letter-spacing:2px;color:var(--subtle);font-weight:700}
+.oc-num{font-size:1rem;font-weight:800;color:var(--white);line-height:1.2;letter-spacing:.5px}
+.oc-time{font-size:.67rem;color:var(--subtle);margin-top:2px;font-weight:500}
+.oc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:20px;font-size:.65rem;font-weight:700;
+  text-transform:capitalize;white-space:nowrap;border:1px solid transparent;
+}
+.b-pending          {background:var(--amber-l);color:var(--amber);border-color:var(--amber-b)}
+.b-confirmed        {background:var(--blue-l);color:var(--blue);border-color:var(--blue-b)}
+.b-preparing        {background:var(--pink-l);color:var(--pink);border-color:var(--pink-b)}
+.b-out-for-delivery {background:var(--cyan-l);color:var(--cyan);border-color:var(--cyan-b)}
+.b-delivered        {background:var(--green-l);color:var(--green);border-color:var(--green-b)}
+.b-cancelled        {background:var(--slate-l);color:var(--slate);border-color:var(--slate-b)}
+.otype-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:20px;font-size:.62rem;font-weight:700;border:1px solid;
+}
+
+/* card body */
+.oc-body{padding:14px 16px;flex:1}
+.oc-cust-row{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.oc-avatar{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.8rem;color:#1a1a1a;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+}
+.oc-cname{font-weight:700;font-size:.9rem;color:var(--white)}
+.oc-cphone{font-size:.73rem;color:var(--muted);margin-top:2px}
+.oc-info-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.oc-info-r{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:.76rem;color:var(--muted);line-height:1.45;
+  padding:5px 9px;border-radius:8px;background:var(--bg4);
+}
+.oc-info-r .ico{flex-shrink:0;margin-top:1px;opacity:.6}
+.oc-items-box{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:10px;padding:10px 13px;
+}
+.oc-items-hd{font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--subtle);font-weight:700;margin-bottom:8px}
+.oc-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:.77rem;border-bottom:1px solid var(--border);
+}
+.oc-item:last-child{border:none}
+.oc-item-n{color:var(--text);font-weight:600}
+.oc-item-p{color:var(--gold);font-size:.72rem;font-weight:700;background:var(--bg3);padding:2px 7px;border-radius:6px}
+.oc-more{font-size:.7rem;color:var(--gold);cursor:pointer;font-weight:700;margin-top:6px;display:inline-flex;align-items:center;gap:3px}
+
+/* card footer */
+.oc-foot{
+  padding:12px 16px 14px;border-top:1px solid var(--border);
+  background:var(--bg4);
+}
+.oc-total-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.oc-total-amt{font-size:1.1rem;font-weight:800;color:var(--gold);margin-right:4px}
+.oc-pay-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;background:var(--green-l);color:var(--green);
+  border-radius:20px;font-size:.63rem;font-weight:700;border:1px solid var(--green-b);
+}
+.oc-status-row{display:flex;gap:6px;margin-bottom:9px}
+.oc-sel{
+  flex:1;padding:8px 10px;
+  border:1px solid var(--border2);border-radius:9px;
+  font-size:.76rem;font-weight:600;cursor:pointer;
+  background:var(--bg3);color:var(--text);outline:none;
+  transition:.18s;font-family:inherit;
+}
+.oc-sel:focus{border-color:var(--gold4);box-shadow:0 0 0 3px var(--gold3)}
+.oc-sel option{background:var(--bg2)}
+.oc-save{
+  padding:8px 16px;background:var(--gold);color:#1a1a1a;
+  border:none;border-radius:9px;cursor:pointer;
+  font-size:.76rem;font-weight:700;transition:all .18s;
+  white-space:nowrap;font-family:inherit;
+}
+.oc-save:hover{background:var(--gold2)}
+.oc-save:disabled{background:var(--border2);color:var(--subtle);cursor:not-allowed}
+.oc-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.btn-act{
+  padding:7px 4px;border-radius:9px;font-size:.69rem;font-weight:700;
+  cursor:pointer;border:1px solid;transition:all .18s;
+  display:flex;align-items:center;justify-content:center;
+  gap:4px;font-family:inherit;
+}
+.a-view{background:var(--blue-l);border-color:var(--blue-b);color:var(--blue)}
+.a-view:hover{background:rgba(59,130,246,.22)}
+.a-edit{background:var(--amber-l);border-color:var(--amber-b);color:var(--amber)}
+.a-edit:hover{background:rgba(245,158,11,.22)}
+.a-del {background:var(--pink-l);border-color:var(--pink-b);color:var(--pink)}
+.a-del:hover{background:rgba(236,72,153,.22)}
+.a-note{background:var(--gold3);border-color:var(--gold4);color:var(--gold)}
+.a-note:hover{background:rgba(240,193,75,.22)}
+.a-timer{background:var(--cyan-l);border-color:var(--cyan-b);color:var(--cyan)}
+.a-timer:hover{background:rgba(6,182,212,.22)}
+.a-print{background:var(--slate-l);border-color:var(--slate-b);color:var(--subtle)}
+.a-print:hover{background:rgba(255,255,255,.1)}
+.a-track{background:var(--green-l);border-color:var(--green-b);color:var(--green);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
+.a-track:hover{background:rgba(46,204,113,.22)}
+
+/* kitchen note box */
+.kn-box{
+  background:rgba(245,158,11,.08);border:1px solid var(--amber-b);
+  border-radius:9px;padding:9px 12px;margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.kn-text{font-size:.76rem;color:var(--amber);line-height:1.4;flex:1}
+.kn-edit-btn{background:none;border:none;cursor:pointer;color:var(--gold);font-size:.72rem;font-weight:700;font-family:inherit;padding:2px 7px;border-radius:5px;transition:.18s;flex-shrink:0}
+.kn-edit-btn:hover{background:var(--gold3)}
+
+/* timer strip */
+.oc-timer{
+  background:var(--green-l);border:1px solid var(--green-b);border-radius:9px;
+  padding:7px 12px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between;font-size:.76rem;
+}
+.oc-timer-lbl{color:var(--green);font-weight:600;display:flex;align-items:center;gap:5px}
+.oc-timer-val{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+
+/* empty / loading */
+.empty{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:14px}
+.empty-ico{font-size:3.5rem;opacity:.3;line-height:1}
+.empty p{font-size:.88rem;font-weight:500}
+.loader-wrap{text-align:center;padding:80px;color:var(--muted)}
+.spin{width:30px;height:30px;border:2.5px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-wrap{text-align:center;padding:60px 20px;color:var(--pink)}
+.retry-btn{margin-top:14px;padding:8px 18px;background:var(--gold);color:#1a1a1a;border:none;border-radius:9px;cursor:pointer;font-size:.79rem;font-weight:700;font-family:inherit}
+
+/* ══ MENU GRID ══ */
+.menu-toolbar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:16px;
+}
+.menu-toolbar select{
+  padding:7px 12px;border:1px solid var(--border2);border-radius:8px;
+  font-size:.79rem;outline:none;font-family:inherit;
+  background:var(--bg4);color:var(--text);font-weight:500;
+}
+.menu-toolbar select:focus{border-color:var(--gold4)}
+.menu-toolbar select option{background:var(--bg2)}
+.menu-toolbar input{
+  padding:7px 12px 7px 32px;border:1px solid var(--border2);border-radius:8px;
+  font-size:.79rem;outline:none;width:175px;font-family:inherit;
+  background:var(--bg4);color:var(--text);font-weight:500;
+}
+.menu-toolbar input:focus{border-color:var(--gold4)}
+.menu-toolbar input::placeholder{color:var(--subtle)}
+.add-btn{
+  margin-left:auto;padding:8px 16px;
+  background:var(--gold);color:#1a1a1a;border:none;border-radius:9px;
+  cursor:pointer;font-size:.79rem;font-weight:700;
+  display:flex;align-items:center;gap:6px;transition:.18s;font-family:inherit;
+}
+.add-btn:hover{background:var(--gold2)}
+.menu-cnt{font-size:.75rem;color:var(--muted);font-weight:600}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px}
+.food-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;transition:all .2s;
+}
+.food-card:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:var(--border2)}
+.food-card.unavail{opacity:.55}
+.fc-img{width:100%;height:130px;object-fit:cover;display:block;background:var(--bg4)}
+.fc-img-ph{width:100%;height:130px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.fc-body{padding:12px 13px}
+.fc-toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fc-cat{
+  padding:3px 9px;border-radius:20px;background:var(--gold3);
+  color:var(--gold);font-size:.61rem;font-weight:700;border:1px solid var(--gold4);
+}
+.fc-avail{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 8px;border-radius:20px;font-size:.6rem;font-weight:700;border:1px solid;
+}
+.av-yes{background:var(--green-l);color:var(--green);border-color:var(--green-b)}
+.av-no {background:var(--slate-l);color:var(--subtle);border-color:var(--slate-b)}
+.fc-name{font-weight:700;font-size:.87rem;color:var(--white);margin-bottom:3px}
+.fc-price{color:var(--gold);font-weight:800;font-size:.93rem}
+.fc-desc{font-size:.69rem;color:var(--muted);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
+.fca{
+  padding:6px 3px;border-radius:7px;font-size:.66rem;font-weight:700;
+  cursor:pointer;border:1px solid;transition:.18s;text-align:center;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+}
+.fca-edit{background:var(--amber-l);border-color:var(--amber-b);color:var(--amber)}
+.fca-edit:hover{background:rgba(245,158,11,.22)}
+.fca-tog {background:var(--blue-l);border-color:var(--blue-b);color:var(--blue)}
+.fca-tog:hover{background:rgba(59,130,246,.22)}
+.fca-del {background:var(--pink-l);border-color:var(--pink-b);color:var(--pink)}
+.fca-del:hover{background:rgba(236,72,153,.22)}
+
+/* ══ ANALYTICS ══ */
+.analytics-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.chart-card h3{font-size:.85rem;font-weight:700;margin-bottom:14px;color:var(--white);display:flex;align-items:center;gap:7px}
+.chart-card h3 .ico{color:var(--gold)}
+.chart-wrap{position:relative;height:215px}
+.top-items{display:flex;flex-direction:column;gap:7px}
+.ti{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;background:var(--bg4);transition:.18s}
+.ti:hover{background:var(--gold3)}
+.ti-rank{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1a1a;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ti-name{flex:1;font-size:.82rem;font-weight:600;color:var(--text)}
+.ti-bar-bg{width:80px;height:5px;background:var(--border2);border-radius:4px;overflow:hidden}
+.ti-bar-fill{height:100%;background:var(--gold);border-radius:4px;transition:.6s}
+.ti-qty{font-size:.74rem;font-weight:700;color:var(--gold);min-width:44px;text-align:right}
+.report-pill{
+  padding:8px 16px;background:var(--gold);color:#1a1a1a;border:none;
+  border-radius:9px;cursor:pointer;font-size:.79rem;font-weight:700;
+  font-family:inherit;transition:.18s;display:inline-flex;align-items:center;gap:7px;
+}
+.report-pill:hover{background:var(--gold2)}
+
+/* ══ SETTINGS ══ */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.set-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.set-card h3{font-size:.84rem;font-weight:700;color:var(--white);margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.set-card h3 .ico{color:var(--gold)}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;gap:10px}
+.set-row:last-child{border:none;padding-bottom:0}
+.set-lbl{font-weight:600;color:var(--text)}
+.set-sub{font-size:.7rem;color:var(--subtle);margin-top:2px}
+/* toggle */
+.tog{position:relative;width:42px;height:23px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;inset:0;background:var(--border2);border-radius:12px;cursor:pointer;transition:.25s}
+.tog-sl::before{content:'';position:absolute;width:17px;height:17px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tog input:checked+.tog-sl{background:var(--green)}
+.tog input:checked+.tog-sl::before{transform:translateX(19px)}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:.71rem;font-weight:700}
+.chip-green{background:var(--green-l);color:var(--green);border:1px solid var(--green-b)}
+.chip-blue {background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ══ MODALS ══ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)}
+.overlay.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;max-width:580px;width:100%;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh3);animation:popUp .22s cubic-bezier(.34,1.45,.64,1)}
+@keyframes popUp{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.modal.sm{max-width:400px}
+.mod-hd{padding:17px 22px;background:var(--bg4);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mod-hd h3{color:var(--white);font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:9px}
+.mod-hd h3 .ico{color:var(--gold)}
+.mod-hd-r{display:flex;align-items:center;gap:5px}
+.mod-x{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:.18s;font-family:inherit}
+.mod-x:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.mod-body{padding:20px 22px;overflow-y:auto;flex:1}
+.mod-foot{padding:13px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--bg4)}
+/* form elements */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg textarea,.fg select{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:9px;font-size:.83rem;outline:none;transition:.18s;font-family:inherit;background:var(--bg3);color:var(--text)}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--gold4);box-shadow:0 0 0 3px var(--gold3)}
+.fg textarea{resize:vertical;min-height:70px}
+.fg select option{background:var(--bg2)}
+.fg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:.69rem;color:var(--subtle);margin-top:4px}
+/* modal buttons */
+.mb{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 18px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer;border:1px solid;transition:.18s;font-family:inherit}
+.mb-primary{background:var(--gold);border-color:var(--gold);color:#1a1a1a}
+.mb-primary:hover{background:var(--gold2)}
+.mb-danger {background:var(--pink-l);border-color:var(--pink-b);color:var(--pink)}
+.mb-danger:hover{background:rgba(236,72,153,.22)}
+.mb-ghost  {background:rgba(255,255,255,.05);border-color:var(--border2);color:var(--muted)}
+.mb-ghost:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.mb-gold   {background:var(--gold3);border-color:var(--gold4);color:var(--gold)}
+.mb-gold:hover{background:rgba(240,193,75,.22)}
+.mb-green  {background:var(--green-l);border-color:var(--green-b);color:var(--green)}
+.mb-green:hover{background:rgba(46,204,113,.22)}
+.mb:disabled{opacity:.45;cursor:not-allowed}
+/* view detail */
+.ds{margin-bottom:16px}
+.ds-hd{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--subtle);font-weight:700;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.ds-hd .ico{color:var(--gold)}
+.dg{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:.82rem}
+.dg .k{color:var(--muted);font-weight:500}
+.dg .v{font-weight:600;color:var(--text);word-break:break-word}
+.dtable{width:100%;border-collapse:collapse;font-size:.78rem;border-radius:10px;overflow:hidden;margin-top:6px}
+.dtable th{padding:9px 11px;background:var(--bg4);font-size:.63rem;text-transform:uppercase;color:var(--subtle);font-weight:700;text-align:left;border-bottom:1px solid var(--border)}
+.dtable td{padding:9px 11px;border-bottom:1px solid var(--border);color:var(--text)}
+.dtable tr:hover td{background:var(--bg4)}
+.dtable tfoot td{font-weight:800;background:var(--gold3);color:var(--gold);padding:10px 11px}
+/* confirm modal */
+.conf-body{padding:36px 28px;text-align:center}
+.conf-body .conf-ico{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 14px;background:var(--pink-l)}
+.conf-body h3{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:8px}
+.conf-body p{font-size:.83rem;color:var(--muted);margin-bottom:22px;line-height:1.6}
+.conf-btns{display:flex;gap:10px;justify-content:center}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;bottom:22px;right:22px;
+  padding:12px 18px 12px 14px;border-radius:10px;
+  font-size:.81rem;font-weight:600;color:var(--white);
+  opacity:0;transform:translateY(12px);transition:.25s;
+  z-index:9999;pointer-events:none;display:flex;align-items:center;gap:9px;
+  max-width:320px;font-family:inherit;box-shadow:var(--sh3);
+  background:var(--bg3);border:1px solid var(--border2);
+}
+.toast.on{opacity:1;transform:translateY(0)}
+.toast.t-ok  {border-left:3px solid var(--green)}
+.toast.t-err {border-left:3px solid var(--pink)}
+.toast.t-info{border-left:3px solid var(--gold)}
+
+/* print */
+@media print{body *{visibility:hidden!important}.print-area,.print-area *{visibility:visible!important}.print-area{position:fixed!important;top:0!important;left:0!important;width:80mm!important}}
+.print-area{display:none}
+
+/* scrollbar */
+
+/* ══ PAYMENT DETAILS in view modal ══ */
+.pay-detail-box{background:var(--bg4);border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-size:.78rem;line-height:1.8;color:var(--muted)}
+.pay-detail-box strong{color:var(--text);font-weight:700}
+/* Branch badge */
+.branch-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:.62rem;font-weight:700;background:var(--gold3);color:var(--gold);border:1px solid var(--gold4)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px}
+
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:960px){.sb{display:none}.page{padding:14px}.topbar{padding:0 14px}.og{grid-template-columns:1fr}.analytics-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script>if(!sessionStorage.getItem('kabir_admin'))location.href='/admin-login.html';</script>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-logo-row">
+      <div class="sb-logo-circle">🍽️</div>
+      <div>
+        <div class="sb-name"><em>Kabir's</em> Restaurant</div>
+        <div class="sb-tag">Kitchen Command</div>
+      </div>
+    </div>
+    <div class="sb-live"><div class="sb-live-dot"></div>Live Dashboard</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Dashboard</div>
+    <button class="sb-btn on" data-pg="orders"><span class="ico">📋</span>Orders <span class="sb-chip" id="pChip">0</span></button>
+    <div class="sb-section">Manage</div>
+    <button class="sb-btn" data-pg="menu"><span class="ico">🍕</span>Menu Items</button>
+    <div class="sb-section">Insights</div>
+    <button class="sb-btn" data-pg="analytics"><span class="ico">📊</span>Analytics</button>
+    <div class="sb-section">Business</div>
+    <button class="sb-btn" data-pg="reservations"><span class="ico">🪑</span>Reservations <span class="sb-chip" id="rChip">0</span></button>
+    <button class="sb-btn" data-pg="coupons"><span class="ico">🎟️</span>Coupons</button>
+    <button class="sb-btn" data-pg="loyalty"><span class="ico">⭐</span>Loyalty Points</button>
+    <div class="sb-section">System</div>
+    <button class="sb-btn" data-pg="settings"><span class="ico">⚙️</span>Settings</button>
+  </nav>
+  <div class="sb-footer">
+    <a href="/" target="_blank"><span>🌐</span>View Live Website</a>
+    <a href="/track.html" target="_blank"><span>📦</span>Order Tracking Page</a>
+    <button class="sb-logout" onclick="logout()"><span>🚪</span>Sign Out</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="tb-page" id="tbTitle">Orders</span>
+      <span class="tb-sep">›</span>
+      <span class="tb-sub" id="tbSub">All Orders</span>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn" id="refreshBtn">↻ Refresh</button>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page on" id="pg-orders">
+    <div class="pg-hd">
+      <div class="pg-hd-left">
+        <h2>Order Management</h2>
+        <p>Track, update and manage every customer order in real time</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card s-total"><div class="stat-ico">📦</div><div><div class="stat-val" id="st-total">—</div><div class="stat-lbl">Total Orders</div></div></div>
+      <div class="stat-card s-pend" ><div class="stat-ico">⏳</div><div><div class="stat-val" id="st-pend">—</div><div class="stat-lbl">Pending</div></div></div>
+      <div class="stat-card s-conf" ><div class="stat-ico">✅</div><div><div class="stat-val" id="st-conf">—</div><div class="stat-lbl">Confirmed</div></div></div>
+      <div class="stat-card s-prep" ><div class="stat-ico">👨‍🍳</div><div><div class="stat-val" id="st-prep">—</div><div class="stat-lbl">Preparing</div></div></div>
+      <div class="stat-card s-ride" ><div class="stat-ico">🚴</div><div><div class="stat-val" id="st-ride">—</div><div class="stat-lbl">Delivering</div></div></div>
+      <div class="stat-card s-done" ><div class="stat-ico">🎉</div><div><div class="stat-val" id="st-done">—</div><div class="stat-lbl">Delivered</div></div></div>
+      <div class="stat-card s-canc" ><div class="stat-ico">❌</div><div><div class="stat-val" id="st-canc">—</div><div class="stat-lbl">Cancelled</div></div></div>
+      <div class="stat-card s-rev"  ><div class="stat-ico">💰</div><div><div class="stat-val" id="st-rev">—</div><div class="stat-lbl">Revenue</div></div></div>
+    </div>
+
+    <!-- Status filter -->
+    <div class="filter-bar">
+      <button class="flt on" data-st="all">All</button>
+      <button class="flt" data-st="pending">⏳ Pending</button>
+      <button class="flt" data-st="confirmed">✅ Confirmed</button>
+      <button class="flt" data-st="preparing">👨‍🍳 Preparing</button>
+      <button class="flt" data-st="out-for-delivery">🚴 Delivery</button>
+      <button class="flt" data-st="delivered">🎉 Delivered</button>
+      <button class="flt" data-st="cancelled">❌ Cancelled</button>
+      <div class="srch-wrap"><span class="srch-ico">🔍</span><input id="srch" placeholder="Search name, phone, ID…" autocomplete="off"></div>
+    </div>
+    <!-- Type filter -->
+    <div class="filter-bar" style="margin-bottom:18px">
+      <span class="type-bar-label">Type:</span>
+      <button class="flt on" data-ot="all">All Types</button>
+      <button class="flt" data-ot="delivery">🚴 Delivery</button>
+      <button class="flt" data-ot="takeaway">🛍️ Takeaway</button>
+      <button class="flt" data-ot="dine-in">🍽️ Dine-In</button>
+    </div>
+
+    <!-- Branch filter -->
+    <div class="filter-bar" style="margin-bottom:18px">
+      <span class="type-bar-label">Branch:</span>
+      <button class="flt on" data-br="all">All Branches</button>
+      <button class="flt" data-br="cantt">🏛️ Cantt</button>
+      <button class="flt" data-br="hayatabad">🌆 Hayatabad</button>
+    </div>
+
+    <div class="og" id="og"><div class="loader-wrap"><div class="spin"></div>Loading orders…</div></div>
+  </div>
+
+  <!-- MENU -->
+  <div class="page" id="pg-menu">
+    <div class="pg-hd">
+      <div class="pg-hd-left"><h2>Menu Items</h2><p>Add, edit, toggle availability and remove food items</p></div>
+      <div class="pg-hd-right"><button class="add-btn" onclick="openAddItem()">➕ Add Item</button></div>
+    </div>
+    <div class="menu-toolbar">
+      <select id="mCat"><option value="all">All Categories</option><option>BBQ</option><option>Fast Food</option><option>Pizza</option><option>Chinese</option><option>Desi</option><option>Desserts</option><option>Drinks</option></select>
+      <select id="mAvail"><option value="all">All Items</option><option value="true">✅ Available</option><option value="false">❌ Unavailable</option></select>
+      <div style="position:relative"><span class="srch-ico">🔍</span><input id="mSrch" placeholder="Search items…" style="padding-left:28px"></div>
+      <span class="menu-cnt" id="mCnt"></span>
+    </div>
+    <div class="food-grid" id="mg"><div class="loader-wrap"><div class="spin"></div>Loading…</div></div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="page" id="pg-analytics">
+    <div class="pg-hd">
+      <div class="pg-hd-left"><h2>Analytics</h2><p>Revenue, order trends and top selling items</p></div>
+      <div class="pg-hd-right">
+        <button class="report-pill" onclick="sendDailyReport()">📧 Send Daily Report</button>
+        <a href="/track.html" target="_blank" class="tb-btn">🔗 Tracking Page</a>
+      </div>
+    </div>
+    <div class="analytics-row">
+      <div class="chart-card"><h3><span class="ico">💰</span>Revenue — Last 7 Days</h3><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
+      <div class="chart-card"><h3><span class="ico">📦</span>Orders — Last 7 Days</h3><div class="chart-wrap"><canvas id="ordersChart"></canvas></div></div>
+    </div>
+    <div class="chart-card"><h3><span class="ico">🏆</span>Top Selling Items</h3><div class="top-items" id="topItemsList"><div class="loader-wrap"><div class="spin"></div>Loading…</div></div></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="pg-settings">
+    <div class="pg-hd"><div class="pg-hd-left"><h2>Settings</h2><p>Manage notifications, security and system preferences</p></div></div>
+    <div class="settings-grid">
+
+      <div class="set-card">
+        <h3><span class="ico">🔔</span>Notifications</h3>
+        <div class="set-row"><div><div class="set-lbl">New order emails</div><div class="set-sub">Admin alert when order placed</div></div><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+        <div class="set-row"><div><div class="set-lbl">Customer status emails</div><div class="set-sub">Email on status change</div></div><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+        <div class="set-row"><div><div class="set-lbl">Browser push alerts</div><div class="set-sub">Instant popup on new order</div></div><button class="tb-btn" id="notifToggleBtn" onclick="enableNotifications()">Enable</button></div>
+      </div>
+
+      <div class="set-card">
+        <h3><span class="ico">🔄</span>Auto Refresh</h3>
+        <div class="set-row"><div><div class="set-lbl">Refresh every 60s</div><div class="set-sub">Keep orders live</div></div><label class="tog"><input type="checkbox" id="arTog" checked><span class="tog-sl"></span></label></div>
+        <div class="set-row"><div><div class="set-lbl">Refresh now</div><div class="set-sub">Reload orders and stats</div></div><button class="tb-btn" onclick="loadOrders();loadStats();toast('Refreshed','info')">↻ Now</button></div>
+      </div>
+
+      <div class="set-card">
+        <h3><span class="ico">ℹ️</span>System Info</h3>
+        <div class="set-row"><span class="set-lbl">Version</span><span class="chip chip-blue">v3.0.0</span></div>
+        <div class="set-row"><span class="set-lbl">Database</span><span class="chip chip-green"><span class="chip-dot"></span>Connected</span></div>
+        <div class="set-row"><span class="set-lbl">Daily Report</span><span class="chip chip-green"><span class="chip-dot"></span>Scheduled 11 PM</span></div>
+      </div>
+
+      <div class="set-card">
+        <h3><span class="ico">📧</span>Email Config</h3>
+        <div class="set-row"><span class="set-lbl">Service</span><span style="font-size:.78rem;color:var(--muted);font-weight:600">Gmail SMTP</span></div>
+        <div class="set-row"><span class="set-lbl">Config</span><span style="font-size:.78rem;color:var(--muted);font-weight:600">.env file</span></div>
+        <div class="set-row"><span class="set-lbl">Keys needed</span><span style="font-size:.71rem;color:var(--subtle)">EMAIL_USER, EMAIL_PASS, ADMIN_EMAIL</span></div>
+      </div>
+
+      <div class="set-card">
+        <h3><span class="ico">🔐</span>Security</h3>
+        <div class="set-row"><span class="set-lbl">Change Password</span><button class="tb-btn" onclick="alert('Edit ADMIN_USER and ADMIN_PASS in public/admin-login.html')">Edit</button></div>
+        <div class="set-row"><span class="set-lbl">Session</span><span class="chip chip-green"><span class="chip-dot"></span>Active</span></div>
+        <div class="set-row"><span class="set-lbl">Sign Out</span><button class="sb-logout" style="width:auto;padding:7px 14px" onclick="logout()">🚪 Logout</button></div>
+      </div>
+
+      <div class="set-card">
+        <h3><span class="ico">🔗</span>Quick Links</h3>
+        <div class="set-row"><span class="set-lbl">Live Website</span><a href="/" target="_blank" style="color:var(--gold);font-weight:700;text-decoration:none;font-size:.8rem">Open ↗</a></div>
+        <div class="set-row"><span class="set-lbl">Order Tracking</span><a href="/track.html" target="_blank" style="color:var(--gold);font-weight:700;text-decoration:none;font-size:.8rem">Open ↗</a></div>
+        <div class="set-row"><span class="set-lbl">Send Daily Report</span><button class="tb-btn" onclick="sendDailyReport()">📧 Send</button></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- RESERVATIONS PAGE -->
+  <div class="page" id="pg-reservations">
+    <div class="pg-hd">
+      <div class="pg-hd-left"><h2>Table Reservations</h2><p>View and manage all table bookings</p></div>
+      <div class="pg-hd-right">
+        <select id="resBranch" class="tb-btn" onchange="loadReservations()" style="cursor:pointer">
+          <option value="all">All Branches</option>
+          <option value="cantt">🏛️ Cantt</option>
+          <option value="hayatabad">🌆 Hayatabad</option>
+        </select>
+        <select id="resDate" class="tb-btn" onchange="loadReservations()" style="cursor:pointer">
+          <option value="">All Dates</option>
+        </select>
+        <a href="/reserve.html" target="_blank" class="tb-btn">🔗 Booking Page</a>
+      </div>
+    </div>
+    <div id="resGrid" class="og"><div class="loader-wrap"><div class="spin"></div>Loading…</div></div>
+  </div>
+
+  <!-- COUPONS PAGE -->
+  <div class="page" id="pg-coupons">
+    <div class="pg-hd">
+      <div class="pg-hd-left"><h2>Promo Codes</h2><p>Create and manage discount coupons</p></div>
+      <div class="pg-hd-right"><button class="add-btn" onclick="openAddCoupon()">➕ Add Coupon</button></div>
+    </div>
+    <div id="couponList"><div class="loader-wrap"><div class="spin"></div>Loading…</div></div>
+  </div>
+
+  <!-- LOYALTY PAGE -->
+  <div class="page" id="pg-loyalty">
+    <div class="pg-hd"><div class="pg-hd-left"><h2>Loyalty Points</h2><p>Customer loyalty accounts — 1 point per Rs.10 spent</p></div></div>
+    <div id="loyaltyList"><div class="loader-wrap"><div class="spin"></div>Loading…</div></div>
+  </div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewMod">
+  <div class="modal">
+    <div class="mod-hd">
+      <h3><span class="ico">📋</span>Order Details</h3>
+      <div class="mod-hd-r">
+        <button class="mod-x" id="hdEdit" title="Edit">✏️</button>
+        <button class="mod-x" id="hdDel" title="Delete" style="color:#f87171">🗑️</button>
+        <button class="mod-x" id="closeView">×</button>
+      </div>
+    </div>
+    <div class="mod-body" id="viewBody"></div>
+    <div class="mod-foot">
+      <button class="mb mb-gold" id="mfEdit">✏️ Edit</button>
+      <button class="mb mb-danger" id="mfDel">🗑️ Delete</button>
+      <button class="mb mb-ghost" id="mfClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ORDER MODAL -->
+<div class="overlay" id="editMod">
+  <div class="modal" style="max-width:490px">
+    <div class="mod-hd"><h3><span class="ico">✏️</span>Edit Order</h3><button class="mod-x" id="closeEdit">×</button></div>
+    <div class="mod-body">
+      <div class="fg-2">
+        <div class="fg"><label>Customer Name</label><input id="en" placeholder="Full name"></div>
+        <div class="fg"><label>Phone</label><input id="ep" placeholder="Phone number"></div>
+      </div>
+      <div class="fg"><label>Email</label><input id="ee" type="email" placeholder="Email address"></div>
+      <div class="fg"><label>Address</label><textarea id="ea"></textarea></div>
+      <div class="fg"><label>Notes</label><textarea id="eno" style="min-height:55px" placeholder="Special instructions…"></textarea></div>
+    </div>
+    <div class="mod-foot">
+      <button class="mb mb-ghost" id="cancelEdit">Cancel</button>
+      <button class="mb mb-primary" id="saveEdit">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE ORDER MODAL -->
+<div class="overlay" id="delMod">
+  <div class="modal sm">
+    <div class="conf-body">
+      <div class="conf-ico">🗑️</div>
+      <h3>Delete this order?</h3>
+      <p>This cannot be undone. All order data will be permanently removed.</p>
+      <div class="conf-btns">
+        <button class="mb mb-ghost" id="cancelDel">Cancel</button>
+        <button class="mb mb-danger" id="confirmDel">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT FOOD ITEM MODAL -->
+<div class="overlay" id="itemMod">
+  <div class="modal" style="max-width:510px">
+    <div class="mod-hd"><h3 id="itemTitle"><span class="ico">🍕</span>Add Food Item</h3><button class="mod-x" id="closeItem">×</button></div>
+    <div class="mod-body">
+      <div class="fg-2">
+        <div class="fg"><label>Item Name *</label><input id="iname" placeholder="e.g. Chicken Tikka"></div>
+        <div class="fg"><label>Category *</label>
+          <select id="icat"><option value="">Select…</option><option>BBQ</option><option>Fast Food</option><option>Pizza</option><option>Chinese</option><option>Desi</option><option>Desserts</option><option>Drinks</option></select>
+        </div>
+      </div>
+      <div class="fg-2">
+        <div class="fg"><label>Price (Rs.) *</label><input id="iprice" type="number" min="0" placeholder="e.g. 450"></div>
+        <div class="fg"><label>Availability</label>
+          <select id="iavail"><option value="true">✅ Available</option><option value="false">❌ Unavailable</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Image URL</label><input id="iimg" placeholder="https://…"><div class="hint">Paste any image URL — leave blank for placeholder</div></div>
+      <div class="fg"><label>Description</label><textarea id="idesc" placeholder="Short description of the dish…"></textarea></div>
+      <div id="iPrev" style="display:none;margin-top:6px;border-radius:10px;overflow:hidden;border:1px solid var(--border)"><img id="iPrevImg" style="width:100%;height:120px;object-fit:cover;display:block" src="" alt="Preview"></div>
+    </div>
+    <div class="mod-foot">
+      <button class="mb mb-ghost" id="cancelItem">Cancel</button>
+      <button class="mb mb-primary" id="saveItem">💾 Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE FOOD ITEM MODAL -->
+<div class="overlay" id="delItemMod">
+  <div class="modal sm">
+    <div class="conf-body">
+      <div class="conf-ico">⚠️</div>
+      <h3>Delete food item?</h3>
+      <p>This will permanently remove this item from the menu.</p>
+      <div class="conf-btns">
+        <button class="mb mb-ghost" id="cancelDelItem">Cancel</button>
+        <button class="mb mb-danger" id="confirmDelItem">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMER MODAL -->
+<div class="overlay" id="timerMod">
+  <div class="modal" style="max-width:360px">
+    <div class="mod-hd"><h3><span class="ico">⏱️</span>Set Delivery Time</h3><button class="mod-x" id="closeTimer">×</button></div>
+    <div class="mod-body">
+      <p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;line-height:1.6">Customer sees a live countdown on the tracking page.</p>
+      <div class="fg"><label>Estimated Time</label>
+        <select id="timerSel" style="width:100%">
+          <option value="15">15 minutes</option><option value="20">20 minutes</option>
+          <option value="30" selected>30 minutes</option><option value="45">45 minutes</option>
+          <option value="60">60 minutes</option><option value="90">90 minutes</option>
+        </select>
+      </div>
+    </div>
+    <div class="mod-foot">
+      <button class="mb mb-ghost" id="cancelTimer">Cancel</button>
+      <button class="mb mb-primary" id="saveTimer">✅ Set Timer</button>
+    </div>
+  </div>
+</div>
+
+<!-- KITCHEN NOTES MODAL -->
+<div class="overlay" id="kitchenMod">
+  <div class="modal" style="max-width:420px">
+    <div class="mod-hd"><h3><span class="ico">📝</span>Kitchen Notes</h3><button class="mod-x" id="closeKitchen">×</button></div>
+    <div class="mod-body">
+      <p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;line-height:1.6">Notes for the kitchen team and customer tracking page.</p>
+      <div class="fg"><label>Note</label><textarea id="kitchenNoteInput" rows="4" placeholder="e.g. Out of Chicken Tikka, replaced with Malai Boti…"></textarea></div>
+    </div>
+    <div class="mod-foot">
+      <button class="mb mb-ghost" id="cancelKitchen">Cancel</button>
+      <button class="mb mb-primary" id="saveKitchen">💾 Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT COUPON MODAL -->
+<div class="overlay" id="couponMod">
+  <div class="modal" style="max-width:460px">
+    <div class="mod-hd"><h3><span class="ico">🎟️</span><span id="couponModTitle">Add Coupon</span></h3><button class="mod-x" id="closeCoupon">×</button></div>
+    <div class="mod-body">
+      <div class="fg-2">
+        <div class="fg"><label>Code *</label><input id="cpCode" placeholder="e.g. KABIR20" style="text-transform:uppercase"></div>
+        <div class="fg"><label>Type *</label>
+          <select id="cpType"><option value="percent">Percentage (%)</option><option value="fixed">Fixed (Rs.)</option></select>
+        </div>
+      </div>
+      <div class="fg-2">
+        <div class="fg"><label>Value *</label><input id="cpValue" type="number" min="1" placeholder="e.g. 20 for 20%"></div>
+        <div class="fg"><label>Min Order (Rs.)</label><input id="cpMin" type="number" min="0" placeholder="0 = no minimum"></div>
+      </div>
+      <div class="fg-2">
+        <div class="fg"><label>Max Uses</label><input id="cpMax" type="number" min="1" value="100"></div>
+        <div class="fg"><label>Branch</label>
+          <select id="cpBranch"><option value="all">All Branches</option><option value="cantt">Cantt</option><option value="hayatabad">Hayatabad</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Expires At (optional)</label><input id="cpExpiry" type="date"></div>
+    </div>
+    <div class="mod-foot">
+      <button class="mb mb-ghost" id="cancelCoupon">Cancel</button>
+      <button class="mb mb-primary" id="saveCoupon">💾 Save Coupon</button>
+    </div>
+  </div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+<div class="toast" id="toast"></div>
+<script src="/js/menu-data.js"></script>
+<script>
+const OAPI='/api/orders',MAPI='/api/menu';
+let orders=[],menuItems=[];
+let curFilter='all',curSearch='',curOrderType='all',curBranch='all',arTimer=null;
+let _vId=null,_eId=null,_dId=null,_miId=null,_dmiId=null,_timerId=null,_kitchenId=null;
+const SF=['pending','confirmed','preparing','out-for-delivery','delivered','cancelled'];
+const $=id=>document.getElementById(id);
+const Rs=n=>'Rs. '+Number(n||0).toLocaleString();
+const SLAB={'pending':'⏳ Pending','confirmed':'✅ Confirmed','preparing':'👨‍🍳 Preparing','out-for-delivery':'🚴 Out for Delivery','delivered':'🎉 Delivered','cancelled':'❌ Cancelled'};
+const OTYPE={
+  delivery:{label:'🚴 Delivery',bg:'var(--blue-l)',fg:'var(--blue)',bd:'var(--blue-b)'},
+  takeaway:{label:'🛍️ Takeaway',bg:'var(--amber-l)',fg:'var(--amber)',bd:'var(--amber-b)'},
+  'dine-in':{label:'🍽️ Dine-In',bg:'var(--green-l)',fg:'var(--green)',bd:'var(--green-b)'}
+};
+const PAYL={cod:'💵 Cash',jazzcash:'📱 JazzCash',easypaisa:'💚 EasyPaisa',card:'💳 Card','bank-transfer':'🏦 Bank Transfer'};
+function fmt(d){return new Date(d).toLocaleString('en-PK',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function fmtS(d){return new Date(d).toLocaleString('en-PK',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+function ini(n){return(n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function toast(msg,type='ok'){const t=$('toast');t.textContent=msg;t.className=`toast on t-${type}`;setTimeout(()=>t.className='toast',3000);}
+function logout(){sessionStorage.removeItem('kabir_admin');location.href='/admin-login.html';}
+function openOv(id){$(id).classList.add('on');}
+function closeOv(id){$(id).classList.remove('on');}
+['viewMod','editMod','delMod','itemMod','delItemMod','timerMod','kitchenMod'].forEach(id=>{
+  $(id).addEventListener('click',e=>{if(e.target.id===id)closeOv(id);});
+});
+
+// NAV
+document.querySelectorAll('.sb-btn[data-pg]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.sb-btn').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');$('pg-'+b.dataset.pg).classList.add('on');
+    $('tbTitle').textContent=b.textContent.trim().replace(/\d+/g,'').trim();
+    if(b.dataset.pg==='menu')loadMenu();
+    if(b.dataset.pg==='analytics')loadAnalytics();
+  });
+});
+
+async function fetchJSON(url,opts){
+  const res=await fetch(url,opts);
+  if(!res.ok){const t=await res.text().catch(()=>'');throw new Error('HTTP '+res.status+': '+t.slice(0,120));}
+  return res.json();
+}
+
+// STATS
+async function loadStats(){
+  try{
+    const s=await fetchJSON(OAPI+'/stats');
+    $('st-total').textContent=s.total||0;$('st-pend').textContent=s.pending||0;
+    $('st-conf').textContent=s.confirmed||0;$('st-prep').textContent=s.preparing||0;
+    $('st-ride').textContent=s['out-for-delivery']||0;$('st-done').textContent=s.delivered||0;
+    $('st-canc').textContent=s.cancelled||0;$('st-rev').textContent=Rs(s.revenue||0);
+    $('pChip').textContent=s.pending||0;
+  }catch(e){console.error(e);}
+}
+
+// ORDERS
+async function loadOrders(){
+  $('og').innerHTML='<div class="loader-wrap"><div class="spin"></div>Loading orders…</div>';
+  try{
+    let url=curFilter==='all'?OAPI:`${OAPI}?status=${curFilter}`;
+    if(curBranch!=='all')url+=(url.includes('?')?'&':'?')+'branch='+curBranch;
+    const data=await fetchJSON(url);
+    orders=Array.isArray(data)?data:[];
+    renderOrders();
+  }catch(e){
+    $('og').innerHTML=`<div class="err-wrap"><div style="font-size:2.5rem;margin-bottom:10px">⚠️</div><p>${e.message}</p><button class="retry-btn" onclick="loadOrders()">↻ Retry</button></div>`;
+  }
+}
+
+function renderOrders(){
+  const q=curSearch.toLowerCase();
+  let list=orders;
+  if(curOrderType!=='all')list=list.filter(o=>(o.orderType||'delivery')===curOrderType);
+  if(q)list=list.filter(o=>(o.customerName||'').toLowerCase().includes(q)||(o.phone||'').includes(q)||(o._id||'').slice(-6).toLowerCase().includes(q)||(o.email||'').toLowerCase().includes(q));
+  if(!list.length){$('og').innerHTML=`<div class="empty"><div class="empty-ico">📭</div><p>${q?'No orders match your search':'No orders yet'}</p></div>`;return;}
+  $('og').innerHTML=list.map(o=>{
+    const sid=(o._id||'').slice(-6).toUpperCase();
+    const items=Array.isArray(o.items)?o.items:[];
+    const vis=items.slice(0,2),extra=items.length-2;
+    const sc=o.status||'pending';
+    const ot=OTYPE[o.orderType||'delivery']||OTYPE.delivery;
+    const opts=SF.map(s=>`<option value="${s}"${s===sc?' selected':''}>${s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g,' ')}</option>`).join('');
+    const ihtml=vis.map(i=>`<div class="oc-item"><span class="oc-item-n">${i.name} ×${i.qty}</span><span class="oc-item-p">${Rs(i.price*i.qty)}</span></div>`).join('')
+      +(extra>0?`<span class="oc-more" onclick="openView('${o._id}')">+${extra} more →</span>`:'');
+    return `<div class="oc s-${sc}" id="oc-${o._id}">
+      <div class="oc-stripe"></div>
+      <div class="oc-head">
+        <div class="oc-id-area">
+          <div class="oc-label">Order</div>
+          <div class="oc-num">#${sid}</div>
+          <div class="oc-time">${fmtS(o.createdAt)}</div>
+        </div>
+        <div class="oc-badges">
+          <span class="badge b-${sc}">${SLAB[sc]||sc}</span>
+          <span class="otype-badge" style="background:${ot.bg};color:${ot.fg};border-color:${ot.bd}">${ot.label}</span>
+          <span class="branch-badge">${(o.branch||'cantt')==='hayatabad'?'🌆 Hayatabad':'🏛️ Cantt'}</span>
+        </div>
+      </div>
+      <div class="oc-body">
+        <div class="oc-cust-row">
+          <div class="oc-avatar">${ini(o.customerName)}</div>
+          <div>
+            <div class="oc-cname">${o.customerName||'—'}</div>
+            <div class="oc-cphone">📞 ${o.phone||'—'}</div>
+          </div>
+        </div>
+        <div class="oc-info-rows">
+          ${o.email?`<div class="oc-info-r"><span class="ico">✉️</span>${o.email}</div>`:''}
+          <div class="oc-info-r"><span class="ico">📍</span>${o.address||'—'}</div>
+          ${o.notes?`<div class="oc-info-r"><span class="ico">📝</span>${o.notes}</div>`:''}
+          ${o.tableNumber?`<div class="oc-info-r"><span class="ico">🪑</span>Table ${o.tableNumber}</div>`:''}
+          ${o.pickupTime?`<div class="oc-info-r"><span class="ico">⏰</span>Pickup: ${o.pickupTime}</div>`:''}
+        </div>
+        <div class="oc-items-box">
+          <div class="oc-items-hd">🛒 Items Ordered</div>
+          ${ihtml}
+        </div>
+      </div>
+      <div class="oc-foot">
+        <div class="oc-total-row">
+          <span class="oc-total-amt">${Rs(o.total)}</span>
+          <span class="oc-pay-badge">${PAYL[o.paymentMethod]||'💵 Cash'}</span>
+          ${(o.paymentDetails&&(o.paymentDetails.transactionId||o.paymentDetails.cardNumber))?`<span class="oc-pay-badge" style="background:var(--blue-l);color:var(--blue);border-color:var(--blue-b)">🔖 ${o.paymentDetails.transactionId?'TxnID: '+o.paymentDetails.transactionId.slice(-6):'Card: ****'+o.paymentDetails.cardNumber}</span>`:''}
+          ${o.couponCode?`<span class="oc-pay-badge" style="background:var(--green-l);color:var(--green);border-color:var(--green-b)">🎟️ ${o.couponCode}</span>`:''}
+          ${o.feedbackRating?`<span class="oc-pay-badge" style="background:var(--amber-l);color:var(--amber);border-color:var(--amber-b)">⭐ ${o.feedbackRating}/5</span>`:''}
+        </div>
+        <div class="oc-status-row">
+          <select class="oc-sel" id="sel-${o._id}">${opts}</select>
+          <button class="oc-save" onclick="saveStatus('${o._id}')">Save</button>
+        </div>
+        <div class="oc-actions" id="acts-${o._id}">
+          <button class="btn-act a-view" onclick="openView('${o._id}')">👁 View</button>
+          <button class="btn-act a-edit" onclick="openEditOrder('${o._id}')">✏️ Edit</button>
+          <button class="btn-act a-del"  onclick="openDelOrder('${o._id}')">🗑️ Del</button>
+          <button class="btn-act a-note" onclick="openKitchenNote('${o._id}')">📝 Note</button>
+          <button class="btn-act a-timer" onclick="openSetTimer('${o._id}')">⏱️ Timer</button>
+          <button class="btn-act a-print" onclick="printReceipt('${o._id}')">🖨️ Print</button>
+          <a class="btn-act a-track" href="/track.html?id=${o._id}" target="_blank">🔗 Track</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Inject kitchen notes & timer displays
+  list.forEach(o=>{
+    const ft=document.querySelector(`#oc-${o._id} .oc-foot`);if(!ft)return;
+    const totalRow=ft.querySelector('.oc-total-row');
+    if(o.kitchenNotes){
+      const kn=document.createElement('div');kn.className='kn-box';
+      kn.innerHTML=`<span>📝</span><span class="kn-text">${o.kitchenNotes}</span><button class="kn-edit-btn" onclick="openKitchenNote('${o._id}')">Edit</button>`;
+      ft.insertBefore(kn,totalRow);
+    }
+    if(o.estimatedTime&&o.estimatedSetAt){
+      const end=new Date(o.estimatedSetAt).getTime()+o.estimatedTime*60000;
+      const rem=Math.max(0,end-Date.now());
+      if(rem>0){
+        const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
+        const td=document.createElement('div');td.className='oc-timer';
+        td.innerHTML=`<span class="oc-timer-lbl">⏱️ Delivery</span><span class="oc-timer-val" id="ct-${o._id}">${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span>`;
+        ft.insertBefore(td,totalRow);
+        const iv=setInterval(()=>{
+          const r2=Math.max(0,end-Date.now()),el2=$('ct-'+o._id);
+          if(!el2){clearInterval(iv);return;}
+          const m2=Math.floor(r2/60000),s2=Math.floor((r2%60000)/1000);
+          el2.textContent=`${String(m2).padStart(2,'0')}:${String(s2).padStart(2,'0')}`;
+          if(r2===0)clearInterval(iv);
+        },1000);
+      }
+    }
+  });
+}
+
+async function saveStatus(id){
+  const sel=$('sel-'+id),btn=sel.nextElementSibling;
+  btn.disabled=true;btn.textContent='…';
+  try{
+    await fetchJSON(`${OAPI}/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:sel.value})});
+    const card=$('oc-'+id);
+    card.className=`oc s-${sel.value}`;
+    card.querySelector('.badge').className=`badge b-${sel.value}`;
+    card.querySelector('.badge').textContent=SLAB[sel.value]||sel.value;
+    const o=orders.find(x=>x._id===id);if(o)o.status=sel.value;
+    toast(`#${id.slice(-6).toUpperCase()} → ${sel.value}`);loadStats();
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='Save';}
+}
+
+// VIEW
+function openView(id){
+  const o=orders.find(x=>x._id===id);if(!o)return;_vId=id;
+  const items=Array.isArray(o.items)?o.items:[];
+  const ot=OTYPE[o.orderType||'delivery']||OTYPE.delivery;
+  $('viewBody').innerHTML=`
+    <div class="ds"><div class="ds-hd"><span class="ico">📋</span>Order Info</div>
+      <div class="dg">
+        <span class="k">Order ID</span><span class="v">#${(o._id||'').slice(-6).toUpperCase()}</span>
+        <span class="k">Date</span><span class="v">${fmt(o.createdAt)}</span>
+        <span class="k">Status</span><span class="v"><span class="badge b-${o.status}">${SLAB[o.status]||o.status}</span></span>
+        <span class="k">Order Type</span><span class="v"><span class="otype-badge" style="background:${ot.bg};color:${ot.fg};border-color:${ot.bd}">${ot.label}</span></span>
+        <span class="k">Payment</span><span class="v">${PAYL[o.paymentMethod]||'Cash'}</span>
+        ${o.couponCode?`<span class="k">Coupon</span><span class="v" style="color:var(--green)">🎟️ ${o.couponCode} — Rs.${o.discount||0} off</span>`:''}
+        ${o.loyaltyPointsEarned?`<span class="k">Points Earned</span><span class="v" style="color:var(--gold)">⭐ ${o.loyaltyPointsEarned} pts</span>`:''}
+      </div>
+    </div>
+    ${o.paymentDetails&&Object.keys(o.paymentDetails||{}).length?`
+    <div class="ds"><div class="ds-hd"><span class="ico">💳</span>Payment Details
+      <span style="margin-left:auto;padding:3px 10px;border-radius:20px;font-size:.65rem;font-weight:700;background:${
+        o.paymentDetails.transactionId?'var(--green-l)':'var(--amber-l)'};color:${
+        o.paymentDetails.transactionId?'var(--green)':'var(--amber)'};border:1px solid ${
+        o.paymentDetails.transactionId?'var(--green-b)':'var(--amber-b)'}">
+        ${o.paymentDetails.transactionId?'✅ Transaction ID Provided':'⚠️ Verify Payment'}
+      </span>
+    </div>
+    <div style="background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.82rem;line-height:2">
+      ${o.paymentDetails.cardNumber?`<div><span style="color:var(--muted);min-width:130px;display:inline-block">Card Number</span><strong>**** **** **** ${o.paymentDetails.cardNumber}</strong></div>`:''}
+      ${o.paymentDetails.cardName?`<div><span style="color:var(--muted);min-width:130px;display:inline-block">Card Holder</span><strong>${o.paymentDetails.cardName}</strong></div>`:''}
+      ${o.paymentDetails.cardExpiry?`<div><span style="color:var(--muted);min-width:130px;display:inline-block">Expiry</span><strong>${o.paymentDetails.cardExpiry}</strong></div>`:''}
+      ${o.paymentDetails.senderNumber?`<div><span style="color:var(--muted);min-width:130px;display:inline-block">Sender Number</span><strong>${o.paymentDetails.senderNumber}</strong></div>`:''}
+      ${o.paymentDetails.transactionId?`<div><span style="color:var(--muted);min-width:130px;display:inline-block">Transaction ID</span><strong style="color:var(--gold);font-size:.9rem">${o.paymentDetails.transactionId}</strong></div>`:''}
+    </div></div>`:''}
+    <div class="ds"><div class="ds-hd"><span class="ico">👤</span>Customer</div>
+      <div class="dg">
+        <span class="k">Name</span><span class="v">${o.customerName||'—'}</span>
+        <span class="k">Phone</span><span class="v">${o.phone||'—'}</span>
+        ${o.email?`<span class="k">Email</span><span class="v">${o.email}</span>`:''}
+        <span class="k">Address</span><span class="v">${o.address||'—'}</span>
+        ${o.notes?`<span class="k">Notes</span><span class="v">${o.notes}</span>`:''}
+        ${o.tableNumber?`<span class="k">Table</span><span class="v">${o.tableNumber}</span>`:''}
+        ${o.pickupTime?`<span class="k">Pickup</span><span class="v">${o.pickupTime}</span>`:''}
+      </div>
+    </div>
+    <div class="ds"><div class="ds-hd"><span class="ico">🛒</span>Items</div>
+      <table class="dtable">
+        <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Subtotal</th></tr></thead>
+        <tbody>${items.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${Rs(i.price)}</td><td>${Rs(i.price*i.qty)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="3" style="text-align:right;font-weight:700;padding:10px 11px">Grand Total</td><td>${Rs(o.total)}</td></tr></tfoot>
+      </table>
+    </div>`;
+  openOv('viewMod');
+}
+$('closeView').onclick=()=>closeOv('viewMod');$('mfClose').onclick=()=>closeOv('viewMod');
+$('hdEdit').onclick=()=>{closeOv('viewMod');openEditOrder(_vId);};$('mfEdit').onclick=()=>{closeOv('viewMod');openEditOrder(_vId);};
+$('hdDel').onclick=()=>{closeOv('viewMod');openDelOrder(_vId);};$('mfDel').onclick=()=>{closeOv('viewMod');openDelOrder(_vId);};
+
+// EDIT ORDER
+function openEditOrder(id){const o=orders.find(x=>x._id===id);if(!o)return;_eId=id;$('en').value=o.customerName||'';$('ep').value=o.phone||'';$('ee').value=o.email||'';$('ea').value=o.address||'';$('eno').value=o.notes||'';openOv('editMod');}
+$('closeEdit').onclick=()=>closeOv('editMod');$('cancelEdit').onclick=()=>closeOv('editMod');
+$('saveEdit').onclick=async()=>{
+  const btn=$('saveEdit');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const body={customerName:$('en').value,phone:$('ep').value,email:$('ee').value,address:$('ea').value,notes:$('eno').value};
+    await fetchJSON(`${OAPI}/${_eId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const idx=orders.findIndex(x=>x._id===_eId);if(idx>-1)orders[idx]={...orders[idx],...body};
+    closeOv('editMod');renderOrders();toast('Order updated');
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='💾 Save Changes';}
+};
+
+// DELETE ORDER
+function openDelOrder(id){_dId=id;openOv('delMod');}
+$('cancelDel').onclick=()=>closeOv('delMod');
+$('confirmDel').onclick=async()=>{
+  const btn=$('confirmDel');btn.disabled=true;btn.textContent='Deleting…';
+  try{
+    await fetchJSON(`${OAPI}/${_dId}`,{method:'DELETE'});
+    orders=orders.filter(o=>o._id!==_dId);closeOv('delMod');renderOrders();loadStats();toast('Order deleted','info');
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='Delete';}
+};
+
+// FILTER & SEARCH
+$('srch').addEventListener('input',e=>{curSearch=e.target.value.trim();renderOrders();});
+document.querySelectorAll('.flt[data-st]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.flt[data-st]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');curFilter=b.dataset.st;$('tbSub').textContent=b.textContent.trim()+' Orders';loadOrders();
+  });
+});
+document.querySelectorAll('.flt[data-ot]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.flt[data-ot]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');curOrderType=b.dataset.ot;renderOrders();
+  });
+});
+
+// MENU
+async function loadMenu(){
+  $('mg').innerHTML='<div class="loader-wrap"><div class="spin"></div>Loading…</div>';
+  try{const data=await fetchJSON(MAPI+'?all=true');menuItems=Array.isArray(data)?data:(window.FALLBACK_MENU||[]);}
+  catch(e){menuItems=window.FALLBACK_MENU||[];}
+  renderMenu();
+}
+function renderMenu(){
+  const cat=$('mCat').value,av=$('mAvail').value,q=$('mSrch').value.toLowerCase();
+  const f=menuItems.filter(i=>{
+    if(cat!=='all'&&i.category!==cat)return false;
+    if(av==='true'&&i.available===false)return false;
+    if(av==='false'&&i.available!==false)return false;
+    if(q&&!i.name.toLowerCase().includes(q))return false;
+    return true;
+  });
+  $('mCnt').textContent=`${f.length} items`;
+  if(!f.length){$('mg').innerHTML=`<div class="empty"><div class="empty-ico">🔍</div><p>No items found</p></div>`;return;}
+  $('mg').innerHTML=f.map(i=>{
+    const off=i.available===false;
+    const img=i.image?`<img class="fc-img" src="${i.image}" alt="${i.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="fc-img-ph" style="display:none">🍽️</div>`:`<div class="fc-img-ph">🍽️</div>`;
+    return `<div class="food-card${off?' unavail':''}">
+      ${img}
+      <div class="fc-body">
+        <div class="fc-toprow">
+          <span class="fc-cat">${i.category}</span>
+          <span class="fc-avail ${off?'av-no':'av-yes'}">${off?'❌ Off':'✅ On'}</span>
+        </div>
+        <div class="fc-name">${i.name}</div>
+        <div class="fc-price">${Rs(i.price)}</div>
+        ${i.description?`<div class="fc-desc">${i.description}</div>`:''}
+        <div class="fc-acts">
+          <button class="fca fca-edit" onclick="openEditItem('${i._id||i.id}')">✏️ Edit</button>
+          <button class="fca fca-tog"  onclick="toggleItem('${i._id||i.id}',${!off})">${off?'✅ On':'⊘ Off'}</button>
+          <button class="fca fca-del"  onclick="openDelItem('${i._id||i.id}')">🗑️ Del</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('mCat').addEventListener('change',renderMenu);$('mAvail').addEventListener('change',renderMenu);$('mSrch').addEventListener('input',renderMenu);
+
+function openAddItem(){_miId=null;$('itemTitle').innerHTML='<span class="ico">🍕</span>Add Food Item';['iname','iimg','idesc'].forEach(id=>$(id).value='');$('icat').value='';$('iprice').value='';$('iavail').value='true';$('iPrev').style.display='none';openOv('itemMod');}
+function openEditItem(id){
+  const it=menuItems.find(x=>(x._id||x.id)==id);if(!it)return;_miId=id;
+  $('itemTitle').innerHTML='<span class="ico">✏️</span>Edit Food Item';
+  $('iname').value=it.name||'';$('icat').value=it.category||'';$('iprice').value=it.price||'';$('iimg').value=it.image||'';$('idesc').value=it.description||'';$('iavail').value=it.available===false?'false':'true';
+  if(it.image){$('iPrevImg').src=it.image;$('iPrev').style.display='block';}else $('iPrev').style.display='none';
+  openOv('itemMod');
+}
+$('iimg').addEventListener('input',e=>{const v=e.target.value.trim();if(v){$('iPrevImg').src=v;$('iPrev').style.display='block';}else $('iPrev').style.display='none';});
+$('closeItem').onclick=()=>closeOv('itemMod');$('cancelItem').onclick=()=>closeOv('itemMod');
+$('saveItem').onclick=async()=>{
+  const name=$('iname').value.trim(),cat=$('icat').value,price=Number($('iprice').value);
+  if(!name)return toast('Item name required','err');
+  if(!cat)return toast('Select a category','err');
+  if(!price||price<=0)return toast('Enter valid price','err');
+  const btn=$('saveItem');btn.disabled=true;btn.textContent='Saving…';
+  const body={name,category:cat,price,image:$('iimg').value.trim(),description:$('idesc').value.trim(),available:$('iavail').value==='true'};
+  try{
+    let saved;
+    if(_miId){saved=await fetchJSON(`${MAPI}/${_miId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const idx=menuItems.findIndex(x=>(x._id||x.id)===_miId);if(idx>-1)menuItems[idx]={...menuItems[idx],...saved,...body,_id:_miId};toast('Item updated');}
+    else{saved=await fetchJSON(MAPI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});menuItems.unshift(saved||body);toast('Item added');}
+    closeOv('itemMod');renderMenu();
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='💾 Save Item';}
+};
+async function toggleItem(id,val){
+  try{await fetchJSON(`${MAPI}/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({available:val})});const idx=menuItems.findIndex(x=>(x._id||x.id)===id);if(idx>-1)menuItems[idx].available=val;renderMenu();toast(val?'Item enabled':'Item disabled','info');}
+  catch(e){toast('Failed: '+e.message,'err');}
+}
+function openDelItem(id){_dmiId=id;openOv('delItemMod');}
+$('cancelDelItem').onclick=()=>closeOv('delItemMod');
+$('confirmDelItem').onclick=async()=>{
+  const btn=$('confirmDelItem');btn.disabled=true;btn.textContent='Deleting…';
+  try{await fetchJSON(`${MAPI}/${_dmiId}`,{method:'DELETE'});menuItems=menuItems.filter(x=>(x._id||x.id)!==_dmiId);closeOv('delItemMod');renderMenu();toast('Item removed','info');}
+  catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='Delete';}
+};
+
+// AUTO REFRESH
+function startAR(){if(arTimer)clearInterval(arTimer);arTimer=setInterval(()=>{loadOrders();loadStats();},60000);}
+$('arTog').addEventListener('change',e=>{e.target.checked?(startAR(),toast('Auto-refresh on','info')):(clearInterval(arTimer),toast('Paused','info'));});
+$('refreshBtn').addEventListener('click',()=>{loadOrders();loadStats();toast('Refreshed','info');});
+
+// INIT
+loadStats();loadOrders();startAR();
+
+// PUSH NOTIFICATIONS
+let notificationsEnabled=localStorage.getItem('kabir_notif_enabled')==='true';
+function updateNotifUI(){const el=$('notifToggleBtn');if(el)el.textContent=notificationsEnabled?'🔔 ON':'Enable';}
+async function enableNotifications(){
+  if(!('Notification' in window)){toast('Not supported in this browser','err');return;}
+  const p=await Notification.requestPermission();
+  if(p==='granted'){notificationsEnabled=true;localStorage.setItem('kabir_notif_enabled','true');toast('Push notifications enabled');updateNotifUI();}
+  else toast('Permission denied','err');
+}
+function connectSSE(){
+  try{
+    const es=new EventSource(OAPI+'/stream');
+    es.addEventListener('new_order',e=>{
+      const d=JSON.parse(e.data);
+      toast(`🛎️ New order #${d.shortId} — ${d.customerName} — Rs.${d.total.toLocaleString()}`,'info');
+      if(notificationsEnabled&&Notification.permission==='granted'){
+        const n=new Notification("🛎️ New Order — Kabir's Restaurant",{body:`#${d.shortId} · ${d.customerName} · Rs.${d.total.toLocaleString()} (${d.orderType})`});
+        n.onclick=()=>{window.focus();n.close();};
+      }
+      loadOrders();loadStats();
+    });
+  }catch(e){}
+}
+connectSSE();updateNotifUI();
+
+// ANALYTICS
+let rChartInst=null,oChartInst=null;
+async function loadAnalytics(){
+  try{
+    const s=await fetchJSON(OAPI+'/stats');
+    renderCharts(s.weeklyChart||[]);renderTopItems(s.topItems||[]);
+  }catch(e){$('topItemsList').innerHTML=`<p style="color:var(--pink);font-size:.83rem">Failed to load: ${e.message}</p>`;}
+}
+function renderCharts(weekly){
+  const days=[],dayKeys=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toLocaleDateString('en-PK',{month:'short',day:'numeric'}));dayKeys.push(d.toISOString().slice(0,10));}
+  const revMap={},ordMap={};weekly.forEach(w=>{revMap[w._id]=w.revenue||0;ordMap[w._id]=w.orders||0;});
+  const opts=(color,label,data,isMoney)=>({type:'line',data:{labels:days,datasets:[{label,data,borderColor:color,backgroundColor:color+'18',borderWidth:2,fill:true,tension:.42,pointBackgroundColor:color,pointRadius:4,pointHoverRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>isMoney?'Rs. '+c.parsed.y.toLocaleString():c.parsed.y+' orders'}}},scales:{x:{grid:{display:false},ticks:{font:{size:11,family:'Inter'},color:'rgba(255,255,255,.4)'}},y:{grid:{color:'rgba(255,255,255,.06)'},ticks:{font:{size:11,family:'Inter'},color:'rgba(255,255,255,.4)',callback:v=>isMoney?'Rs.'+v.toLocaleString():v}}}}});
+  if(rChartInst)rChartInst.destroy();if(oChartInst)oChartInst.destroy();
+  rChartInst=new Chart($('revenueChart'),opts('#f0c14b','Revenue',dayKeys.map(k=>revMap[k]||0),true));
+  oChartInst=new Chart($('ordersChart'),opts('#3b82f6','Orders',dayKeys.map(k=>ordMap[k]||0),false));
+}
+function renderTopItems(items){
+  const el=$('topItemsList');
+  if(!items.length){el.innerHTML='<p style="color:var(--muted);font-size:.83rem;text-align:center;padding:20px">No sales data yet</p>';return;}
+  const max=items[0]?.totalQty||1;
+  el.innerHTML=items.map((it,i)=>`<div class="ti"><div class="ti-rank">${i+1}</div><div class="ti-name">${it._id}</div><div class="ti-bar-bg"><div class="ti-bar-fill" style="width:${Math.round((it.totalQty/max)*100)}%"></div></div><div class="ti-qty">${it.totalQty} sold</div></div>`).join('');
+}
+async function sendDailyReport(){
+  const btn=document.querySelector('.report-pill');const orig=btn.textContent;btn.textContent='Sending…';btn.disabled=true;
+  try{await fetchJSON(OAPI+'/daily-report');toast('Daily report sent to admin email');}
+  catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.textContent=orig;btn.disabled=false;}
+}
+
+// TIMER
+function openSetTimer(id){_timerId=id;openOv('timerMod');}
+$('closeTimer').onclick=()=>closeOv('timerMod');$('cancelTimer').onclick=()=>closeOv('timerMod');
+$('saveTimer').onclick=async()=>{
+  const mins=Number($('timerSel').value);const btn=$('saveTimer');btn.disabled=true;btn.textContent='Setting…';
+  try{
+    const sel=$('sel-'+_timerId);
+    await fetchJSON(`${OAPI}/${_timerId}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:sel?sel.value:'confirmed',estimatedTime:mins})});
+    const o=orders.find(x=>x._id===_timerId);if(o){o.estimatedTime=mins;o.estimatedSetAt=new Date();}
+    closeOv('timerMod');renderOrders();toast(`⏱️ ${mins} min timer set`);
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='✅ Set Timer';}
+};
+
+// KITCHEN NOTES
+function openKitchenNote(id){_kitchenId=id;const o=orders.find(x=>x._id===id);$('kitchenNoteInput').value=o?.kitchenNotes||'';openOv('kitchenMod');}
+$('closeKitchen').onclick=()=>closeOv('kitchenMod');$('cancelKitchen').onclick=()=>closeOv('kitchenMod');
+$('saveKitchen').onclick=async()=>{
+  const note=$('kitchenNoteInput').value.trim();const btn=$('saveKitchen');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    await fetchJSON(`${OAPI}/${_kitchenId}/kitchen-notes`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({kitchenNotes:note})});
+    const o=orders.find(x=>x._id===_kitchenId);if(o)o.kitchenNotes=note;
+    closeOv('kitchenMod');renderOrders();toast('Kitchen note saved');
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='💾 Save Note';}
+};
+
+// PRINT
+function printReceipt(id){
+  const o=orders.find(x=>x._id===id);if(!o)return;
+  const sid=o._id.slice(-6).toUpperCase();const items=Array.isArray(o.items)?o.items:[];
+  $('printArea').innerHTML=`<div style="width:72mm;padding:4mm;font-family:monospace;font-size:11px;color:#000;background:#fff">
+    <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px"><div style="font-size:16px;font-weight:900">KABIR'S RESTAURANT</div><div style="font-size:10px">Cantt, Peshawar | +92 332-9152885</div></div>
+    <div style="border-bottom:1px dashed #000;padding-bottom:5px;margin-bottom:5px">
+      <div><b>Order:</b> #${sid}</div><div><b>Date:</b> ${new Date().toLocaleString('en-PK')}</div>
+      <div><b>Customer:</b> ${o.customerName||'—'}</div><div><b>Phone:</b> ${o.phone||'—'}</div>
+      <div><b>Address:</b> ${o.address||'—'}</div>${o.kitchenNotes?`<div><b>Note:</b> ${o.kitchenNotes}</div>`:''}
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:6px">
+      <tr style="border-bottom:1px solid #000"><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Price</th></tr>
+      ${items.map(i=>`<tr><td>${i.name}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">Rs.${i.price*i.qty}</td></tr>`).join('')}
+    </table>
+    <div style="border-top:1px dashed #000;padding-top:5px;display:flex;justify-content:space-between;font-weight:900;font-size:13px"><span>TOTAL</span><span>Rs.${o.total}</span></div>
+    <div style="border-top:1px dashed #000;margin-top:5px;padding-top:5px;text-align:center;font-size:10px"><div>Payment: ${(o.paymentMethod||'COD').toUpperCase()}</div><div style="margin-top:4px">Thank you! *** Kabir's Restaurant ***</div></div>
+  </div>`;
+  $('printArea').style.display='block';window.print();setTimeout(()=>$('printArea').style.display='none',1000);
+}
+
+
+/* ══ BRANCH FILTER ══ */
+// curBranch declared above
+document.querySelectorAll('.flt[data-br]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.flt[data-br]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); curBranch=b.dataset.br; loadOrders(); loadStats();
+  });
+});
+
+// Branch filter handled inside loadOrders directly
+
+/* ══ RESERVATIONS ══ */
+let reservations = [];
+async function loadReservations(){
+  $('resGrid').innerHTML='<div class="loader-wrap"><div class="spin"></div>Loading…</div>';
+  try{
+    const branch=$('resBranch')?.value||'all';
+    const date=$('resDate')?.value||'';
+    let url=`/api/reservations`;
+    const params=[];
+    if(branch!=='all')params.push('branch='+branch);
+    if(date)params.push('date='+date);
+    if(params.length)url+='?'+params.join('&');
+    reservations=await fetchJSON(url);
+    renderReservations();
+    // Update pending chip
+    const pending=reservations.filter(r=>r.status==='pending').length;
+    $('rChip').textContent=pending||0;
+  }catch(e){$('resGrid').innerHTML=`<div class="err-wrap">⚠️ ${e.message}</div>`;}
+}
+
+function renderReservations(){
+  if(!reservations.length){
+    $('resGrid').innerHTML='<div class="empty"><div class="empty-ico">🪑</div><p>No reservations found</p></div>';return;
+  }
+  const SCOL={pending:'var(--amber)',confirmed:'var(--green)',cancelled:'var(--slate)'};
+  const SBADGE={
+    pending:'background:var(--amber-l);color:var(--amber);border-color:var(--amber-b)',
+    confirmed:'background:var(--green-l);color:var(--green);border-color:var(--green-b)',
+    cancelled:'background:var(--slate-l);color:var(--subtle);border-color:var(--slate-b)'
+  };
+  $('resGrid').innerHTML=reservations.map(r=>`
+    <div class="oc" style="border-left:3px solid ${SCOL[r.status]||'var(--border)'}">
+      <div class="oc-stripe" style="background:${SCOL[r.status]||'var(--border)'}"></div>
+      <div class="oc-head">
+        <div class="oc-id-area">
+          <div class="oc-label">Reservation</div>
+          <div class="oc-num">#${r._id.slice(-6).toUpperCase()}</div>
+          <div class="oc-time">📅 ${r.date} @ ${r.time}</div>
+        </div>
+        <span class="badge" style="${SBADGE[r.status]||''}">${r.status}</span>
+      </div>
+      <div class="oc-body">
+        <div class="oc-cust-row">
+          <div class="oc-avatar">${(r.customerName||'?')[0].toUpperCase()}</div>
+          <div>
+            <div class="oc-cname">${r.customerName}</div>
+            <div class="oc-cphone">📞 ${r.phone}</div>
+          </div>
+        </div>
+        <div class="oc-info-rows">
+          <div class="oc-info-r"><span>👥</span>${r.guests} guest${r.guests>1?'s':''}</div>
+          <div class="oc-info-r"><span>${r.branch==='cantt'?'🏛️':'🌆'}</span>${r.branch==='cantt'?'Cantt':'Hayatabad'} Branch</div>
+          ${r.notes?`<div class="oc-info-r"><span>📝</span>${r.notes}</div>`:''}
+        </div>
+      </div>
+      <div class="oc-foot">
+        <div class="oc-actions">
+          <button class="btn-act a-view" onclick="confirmRes('${r._id}','confirmed')">✅ Confirm</button>
+          <button class="btn-act a-del" onclick="confirmRes('${r._id}','cancelled')">❌ Cancel</button>
+          <button class="btn-act a-del" onclick="deleteRes('${r._id}')" style="background:var(--pink-l);border-color:var(--pink-b);color:var(--pink)">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function confirmRes(id, status){
+  try{
+    await fetchJSON(`/api/reservations/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    toast(status==='confirmed'?'✅ Reservation confirmed':'❌ Reservation cancelled','info');
+    loadReservations();
+  }catch(e){toast('Failed: '+e.message,'err');}
+}
+async function deleteRes(id){
+  if(!confirm('Delete this reservation?'))return;
+  try{ await fetchJSON(`/api/reservations/${id}`,{method:'DELETE'}); toast('Deleted','info'); loadReservations(); }
+  catch(e){toast('Failed: '+e.message,'err');}
+}
+
+// Populate date dropdown for last 30 days + next 30 days
+(function populateDates(){
+  const sel=$('resDate'); if(!sel)return;
+  for(let i=-7;i<=30;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const val=d.toISOString().split('T')[0];
+    const lbl=d.toLocaleDateString('en-PK',{weekday:'short',month:'short',day:'numeric'});
+    const opt=document.createElement('option');opt.value=val;opt.textContent=lbl;
+    if(i===0)opt.textContent='Today — '+lbl;
+    sel.appendChild(opt);
+  }
+})();
+
+/* ══ COUPONS ══ */
+let coupons=[];
+let _cpId=null;
+
+async function loadCoupons(){
+  $('couponList').innerHTML='<div class="loader-wrap"><div class="spin"></div>Loading…</div>';
+  try{
+    coupons=await fetchJSON('/api/coupons');
+    renderCoupons();
+  }catch(e){$('couponList').innerHTML=`<div class="err-wrap">⚠️ ${e.message}</div>`;}
+}
+
+function renderCoupons(){
+  if(!coupons.length){
+    $('couponList').innerHTML='<div class="empty"><div class="empty-ico">🎟️</div><p>No coupons yet. Create one to offer discounts!</p></div>';return;
+  }
+  $('couponList').innerHTML=`
+  <table style="width:100%;border-collapse:collapse;background:var(--bg3);border-radius:14px;overflow:hidden;border:1px solid var(--border)">
+    <thead><tr style="background:var(--bg4)">
+      <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Code</th>
+      <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Discount</th>
+      <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Uses</th>
+      <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Branch</th>
+      <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Status</th>
+      <th style="padding:11px 14px;text-align:right;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Actions</th>
+    </tr></thead>
+    <tbody>
+    ${coupons.map(cp=>`<tr style="border-top:1px solid var(--border)">
+      <td style="padding:12px 14px;font-weight:800;color:var(--gold);font-size:.88rem;letter-spacing:1px">${cp.code}</td>
+      <td style="padding:12px 14px;color:var(--text);font-weight:600">${cp.type==='percent'?cp.value+'% off':'Rs.'+cp.value+' off'}${cp.minOrder?'<br><span style="font-size:.68rem;color:var(--muted)">Min Rs.'+cp.minOrder+'</span>':''}</td>
+      <td style="padding:12px 14px;color:var(--muted);font-size:.82rem">${cp.usedCount} / ${cp.maxUses}</td>
+      <td style="padding:12px 14px;color:var(--muted);font-size:.82rem">${cp.branch==='all'?'All':cp.branch==='cantt'?'🏛️ Cantt':'🌆 Hayatabad'}</td>
+      <td style="padding:12px 14px"><span class="badge" style="${cp.active?'background:var(--green-l);color:var(--green);border-color:var(--green-b)':'background:var(--slate-l);color:var(--subtle);border-color:var(--slate-b)'}">${cp.active?'✅ Active':'❌ Inactive'}</span></td>
+      <td style="padding:12px 14px;text-align:right">
+        <button class="btn-act a-edit" style="margin-right:5px" onclick="toggleCoupon('${cp._id}',${!cp.active})">${cp.active?'Disable':'Enable'}</button>
+        <button class="btn-act a-del" onclick="deleteCoupon('${cp._id}')">🗑️</button>
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function openAddCoupon(){
+  _cpId=null;
+  ['cpCode','cpValue','cpMin','cpExpiry'].forEach(id=>$(id).value='');
+  $('cpMax').value='100';$('cpType').value='percent';$('cpBranch').value='all';
+  openOv('couponMod');
+}
+$('closeCoupon').onclick=()=>closeOv('couponMod');
+$('cancelCoupon').onclick=()=>closeOv('couponMod');
+$('saveCoupon').onclick=async()=>{
+  const code=$('cpCode').value.trim().toUpperCase();
+  const value=Number($('cpValue').value);
+  if(!code)return toast('Code required','err');
+  if(!value||value<=0)return toast('Value required','err');
+  const btn=$('saveCoupon');btn.disabled=true;btn.textContent='Saving…';
+  const body={code,type:$('cpType').value,value,minOrder:Number($('cpMin').value)||0,maxUses:Number($('cpMax').value)||100,branch:$('cpBranch').value,active:true};
+  if($('cpExpiry').value)body.expiresAt=$('cpExpiry').value;
+  try{
+    await fetchJSON('/api/coupons',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    closeOv('couponMod');toast('Coupon created!');loadCoupons();
+  }catch(e){toast('Failed: '+e.message,'err');}
+  finally{btn.disabled=false;btn.textContent='💾 Save Coupon';}
+};
+async function toggleCoupon(id,val){
+  try{await fetchJSON('/api/coupons/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:val})});toast(val?'Coupon enabled':'Coupon disabled','info');loadCoupons();}
+  catch(e){toast('Failed: '+e.message,'err');}
+}
+async function deleteCoupon(id){
+  if(!confirm('Delete this coupon?'))return;
+  try{await fetchJSON('/api/coupons/'+id,{method:'DELETE'});toast('Deleted','info');loadCoupons();}
+  catch(e){toast('Failed: '+e.message,'err');}
+}
+
+/* ══ LOYALTY ══ */
+async function loadLoyalty(){
+  $('loyaltyList').innerHTML='<div class="loader-wrap"><div class="spin"></div>Loading…</div>';
+  try{
+    const accounts=await fetchJSON('/api/loyalty');
+    if(!accounts.length){$('loyaltyList').innerHTML='<div class="empty"><div class="empty-ico">⭐</div><p>No loyalty accounts yet</p></div>';return;}
+    $('loyaltyList').innerHTML=`
+    <table style="width:100%;border-collapse:collapse;background:var(--bg3);border-radius:14px;overflow:hidden;border:1px solid var(--border)">
+      <thead><tr style="background:var(--bg4)">
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Customer</th>
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Points</th>
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Total Spent</th>
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Orders</th>
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Redeemed</th>
+        <th style="padding:11px 14px;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700">Tier</th>
+      </tr></thead>
+      <tbody>
+      ${accounts.map(a=>{
+        const tier=a.totalSpent>=5000?'🥇 Gold':a.totalSpent>=2000?'🥈 Silver':'🥉 Bronze';
+        return `<tr style="border-top:1px solid var(--border)">
+          <td style="padding:12px 14px"><div style="font-weight:700;color:var(--text);font-size:.87rem">${a.customerName||'—'}</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">${a.phone}</div></td>
+          <td style="padding:12px 14px"><span style="font-size:1.1rem;font-weight:800;color:var(--gold)">⭐ ${a.points}</span></td>
+          <td style="padding:12px 14px;color:var(--text);font-weight:600">Rs. ${(a.totalSpent||0).toLocaleString()}</td>
+          <td style="padding:12px 14px;color:var(--muted)">${a.totalOrders||0}</td>
+          <td style="padding:12px 14px;color:var(--muted)">${a.redeemedPoints||0} pts</td>
+          <td style="padding:12px 14px"><span style="font-size:.82rem;font-weight:700">${tier}</span></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>`;
+  }catch(e){$('loyaltyList').innerHTML=`<div class="err-wrap">⚠️ ${e.message}</div>`;}
+}
+
+/* ══ PATCH NAV to load new pages ══ */
+const _origNavHandler = Array.from(document.querySelectorAll('.sb-btn[data-pg]')).map(b=>b.onclick);
+document.querySelectorAll('.sb-btn[data-pg]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if(b.dataset.pg==='reservations')setTimeout(loadReservations,50);
+    if(b.dataset.pg==='coupons')setTimeout(loadCoupons,50);
+    if(b.dataset.pg==='loyalty')setTimeout(loadLoyalty,50);
+  });
+});
+
+// Load pending reservations count on startup
+(async()=>{
+  try{
+    const res=await fetchJSON('/api/reservations?status=pending');
+    $('rChip').textContent=Array.isArray(res)?res.length:0;
+  }catch(e){}
+})();
+
+</script>
+</body>
+</html>
